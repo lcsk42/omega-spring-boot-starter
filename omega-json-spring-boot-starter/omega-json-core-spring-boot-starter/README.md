@@ -8,7 +8,7 @@
 
 `omega-json-core-spring-boot-starter` 是 Omega JSON 的轻量核心模块，仅包含 JSON 相关的枚举与异常定义，不提供自动配置、Bean 或资源配置文件。它被 `omega-json-jackson-spring-boot-starter` 依赖，用于在核心契约与 Jackson 实现之间解耦。
 
-模块通过父聚合 POM 继承 `omega-convention-spring-boot-starter` 依赖，因此可以直接使用 `BaseEnum` 与 `ServiceException`。
+模块通过父聚合 POM 继承 `omega-convention-spring-boot-starter` 依赖，因此可以直接使用 `BaseEnum` 与 `ErrorCode` 等规约类型。
 
 ## 功能特性
 
@@ -26,7 +26,7 @@
 
 ### JSONException
 
-`com.lcsk42.frameworks.starter.json.core.exception.JSONException` 继承自 `com.lcsk42.frameworks.starter.convention.exception.ServiceException`，提供 `JSONException(String message)` 构造方法。`JacksonUtil` 在序列化或反序列化失败时会抛出该异常，可通过 `getErrorMessage()`、`getErrorCode()` 获取错误信息。
+`com.lcsk42.frameworks.starter.json.core.exception.JSONException` 是面向技术错误的 `RuntimeException`，提供 `JSONException(String message)` 构造方法。`JacksonUtil` 在序列化或反序列化失败时会抛出该异常；它不参与业务错误码国际化，异常消息仅用于开发日志排错。
 
 ## 环境要求
 
@@ -65,7 +65,7 @@ BigNumberSerializeMode byDescription = BaseEnum.fromDescription(
 try {
     UserDTO user = JacksonUtil.toBean(json, UserDTO.class);
 } catch (JSONException e) {
-    log.warn("JSON 解析失败: {}, 错误码: {}", e.getErrorMessage(), e.getErrorCode());
+    log.warn("JSON 解析失败: {}", e.getMessage(), e);
 }
 ```
 
@@ -78,7 +78,7 @@ try {
 ## 扩展与自定义
 
 - 可直接在业务代码中实现 `BaseEnum<T>`，与 `BigNumberSerializeMode` 使用同一枚举协议。
-- 自定义异常可继承 `ServiceException`，或复用 `JSONException` 作为 JSON 处理失败的统一异常类型。
+- 业务异常可继承 `ClientException`/`ServiceException`/`RemoteException` 并配合 `ErrorCode`/`I18nMessage`；`JSONException` 仅作为 JSON 处理失败的技术异常。
 - 本模块不提供 SPI 或自动配置扩展点；如需自定义序列化行为，请参考 Jackson 实现模块的配置项与扩展说明。
 
 ## 相关文档

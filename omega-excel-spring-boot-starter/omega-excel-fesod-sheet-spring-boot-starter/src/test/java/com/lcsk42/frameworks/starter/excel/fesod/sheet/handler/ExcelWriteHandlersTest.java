@@ -115,9 +115,14 @@ class ExcelWriteHandlersTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         assertThatThrownBy(() -> handler.write(List.of(List.of(new Row("a"))), response,
                 annotation("multi")))
-                .hasMessageContaining("sheet")
-                .satisfies(e -> assertThat(e).isInstanceOf(
-                        ExcelErrorCode.EXCEL_SHEET_CONFIG_INVALID.toServiceException()
-                                .getClass()));
+                .satisfies(e -> {
+                    assertThat(e).isInstanceOf(
+                            ExcelErrorCode.EXCEL_SHEET_CONFIG_INVALID.toServiceException()
+                                    .getClass());
+                    assertThat(
+                            ((com.lcsk42.frameworks.starter.convention.exception.AbstractException) e)
+                                    .getMessageKey())
+                            .isEqualTo("error.excel.sheet-config-invalid");
+                });
     }
 }

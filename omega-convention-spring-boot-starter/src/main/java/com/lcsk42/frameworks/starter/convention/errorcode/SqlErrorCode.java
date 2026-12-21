@@ -15,219 +15,219 @@ public enum SqlErrorCode implements ErrorCode {
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(1),
-            "Record Not Found"),
+            "error.sql.record-not-found"),
     RECORD_ALREADY_EXISTS(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(2),
-            "Record Already Exists"),
+            "error.sql.record-already-exists"),
     DUPLICATE_KEY(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(3),
-            "Duplicate Key Violation"),
+            "error.sql.duplicate-key"),
     DATA_INTEGRITY_VIOLATION(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(4),
-            "Data Integrity Violation"),
+            "error.sql.data-integrity-violation"),
     FOREIGN_KEY_VIOLATION(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(5),
-            "Foreign Key Violation"),
+            "error.sql.foreign-key-violation"),
     UNIQUE_CONSTRAINT_VIOLATION(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(6),
-            "Unique Constraint Violation"),
+            "error.sql.unique-constraint-violation"),
     NOT_NULL_CONSTRAINT_VIOLATION(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(7),
-            "Not Null Constraint Violation"),
+            "error.sql.not-null-constraint-violation"),
     CHECK_CONSTRAINT_VIOLATION(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(8),
-            "Check Constraint Violation"),
+            "error.sql.check-constraint-violation"),
     COLUMN_OUT_OF_RANGE(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(9),
-            "Column Out Of Range"),
+            "error.sql.column-out-of-range"),
     DATA_TYPE_MISMATCH(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(10),
-            "Data Type Mismatch"),
+            "error.sql.data-type-mismatch"),
     INVALID_SQL_PARAMETER(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(11),
-            "Invalid Sql Parameter"),
+            "error.sql.invalid-sql-parameter"),
     INVALID_PAGINATION_PARAMETER(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(12),
-            "Invalid Pagination Parameter"),
+            "error.sql.invalid-pagination-parameter"),
     OPTIMISTIC_LOCK_CONFLICT(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(13),
-            "Optimistic Lock Conflict"),
+            "error.sql.optimistic-lock-conflict"),
     PESSIMISTIC_LOCK_CONFLICT(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(14),
-            "Pessimistic Lock Conflict"),
+            "error.sql.pessimistic-lock-conflict"),
     RECORD_VERSION_MISMATCH(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(15),
-            "Record Version Mismatch"),
+            "error.sql.record-version-mismatch"),
 
     SQL_EXECUTION_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(1),
-            "Sql Execution Failed"),
+            "error.sql.sql-execution-failed"),
     SQL_SYNTAX_ERROR(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(2),
-            "Sql Syntax Error"),
+            "error.sql.sql-syntax-error"),
     SQL_QUERY_TIMEOUT(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(3),
-            "Sql Query Timeout"),
+            "error.sql.sql-query-timeout"),
     SQL_UPDATE_TIMEOUT(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(4),
-            "Sql Update Timeout"),
+            "error.sql.sql-update-timeout"),
     SQL_DEADLOCK(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(5),
-            "Sql Deadlock"),
+            "error.sql.sql-deadlock"),
     SQL_LOCK_TIMEOUT(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(6),
-            "Sql Lock Timeout"),
+            "error.sql.sql-lock-timeout"),
     TRANSACTION_ROLLBACK(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(7),
-            "Transaction Rollback"),
+            "error.sql.transaction-rollback"),
     TRANSACTION_COMMIT_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(8),
-            "Transaction Commit Failed"),
+            "error.sql.transaction-commit-failed"),
     TRANSACTION_BEGIN_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(9),
-            "Transaction Begin Failed"),
+            "error.sql.transaction-begin-failed"),
     TRANSACTION_NESTED_NOT_SUPPORTED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(10),
-            "Transaction Nested Not Supported"),
+            "error.sql.transaction-nested-not-supported"),
     DATABASE_CONNECTION_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(11),
-            "Database Connection Failed"),
+            "error.sql.database-connection-failed"),
     DATABASE_CONNECTION_TIMEOUT(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(12),
-            "Database Connection Timeout"),
+            "error.sql.database-connection-timeout"),
     DATABASE_CONNECTION_POOL_EXHAUSTED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(13),
-            "Database Connection Pool Exhausted"),
+            "error.sql.database-connection-pool-exhausted"),
     DATABASE_UNAVAILABLE(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(14),
-            "Database Unavailable"),
+            "error.sql.database-unavailable"),
     DATABASE_DISK_FULL(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(15),
-            "Database Disk Full"),
+            "error.sql.database-disk-full"),
     DATABASE_TABLE_NOT_FOUND(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(16),
-            "Database Table Not Found"),
+            "error.sql.database-table-not-found"),
     DATABASE_COLUMN_NOT_FOUND(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(17),
-            "Database Column Not Found"),
+            "error.sql.database-column-not-found"),
     DATABASE_INDEX_MISSING(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(18),
-            "Database Index Missing"),
+            "error.sql.database-index-missing"),
     DATABASE_PERMISSION_DENIED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(19),
-            "Database Permission Denied"),
+            "error.sql.database-permission-denied"),
     DATABASE_MIGRATION_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(20),
-            "Database Migration Failed"),
+            "error.sql.database-migration-failed"),
     DATABASE_MAPPING_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(21),
-            "Database Mapping Failed"),
+            "error.sql.database-mapping-failed"),
     DATABASE_UNKNOWN_EXCEPTION(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(22),
-            "Database Unknown Exception"),
+            "error.sql.database-unknown-exception"),
 
     REMOTE_DATABASE_UNREACHABLE(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(1),
-            "Remote Database Unreachable"),
+            "error.sql.remote-database-unreachable"),
     REMOTE_DATABASE_TIMEOUT(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(2),
-            "Remote Database Timeout"),
+            "error.sql.remote-database-timeout"),
     REMOTE_REPLICATION_LAG(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(3),
-            "Remote Replication Lag"),
+            "error.sql.remote-replication-lag"),
     REMOTE_REPLICATION_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(4),
-            "Remote Replication Failed"),
+            "error.sql.remote-replication-failed"),
     REMOTE_READ_ONLY(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(5),
-            "Remote Read Only"),
+            "error.sql.remote-read-only"),
     REMOTE_FAILOVER_IN_PROGRESS(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.SQL,
             ErrorNumber.of(6),
-            "Remote Failover In Progress"),
+            "error.sql.remote-failover-in-progress"),
 
     ;
 
@@ -247,10 +247,7 @@ public enum SqlErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

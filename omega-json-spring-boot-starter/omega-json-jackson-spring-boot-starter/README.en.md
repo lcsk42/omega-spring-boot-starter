@@ -126,7 +126,7 @@ UserDTO converted = JacksonUtil.convert(Map.of("id", 1L), UserDTO.class);
 
 `JacksonUtil` lazily obtains the container's `ObjectMapper` through `ApplicationContextHolder.getBean(ObjectMapper.class)`, so it should be used after the Spring context is ready. Its behavior is as follows:
 
-- `toJSON`, `toBean`, `toPrettyJson`, `findText`/`find`, and `toTree` throw `JSONException` (which extends `ServiceException`) when JSON processing fails.
+- `toJSON`, `toBean`, `toPrettyJson`, `findText`/`find`, and `toTree` throw `JSONException` (a technical exception outside business i18n) when JSON processing fails.
 - `toJSON(null)` returns `null`; `toJSON(String)` returns the input string unchanged.
 - `toBean` returns `null` when the JSON is blank or the target type is `null`.
 - `convert` returns `null` when the source object or target type is `null`.

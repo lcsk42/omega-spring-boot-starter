@@ -194,7 +194,7 @@ public class MyLogService implements LogService {
 
 - **自定义采集逻辑**：继承 `AbstractLogHandler` 并覆盖需要调整的方法（如 `getIncludes`、`logDescription`、`accessLogStart`），注册为 `LogHandler` Bean。
 - **自定义注解扩展**：可在 `@Log(includes/excludes = ...)` 中按方法或类调整采集字段，无需修改全局配置。
-- **错误处理**：`LogErrorCode` 定义了 `MISSING_REQUEST`、`READ_REQUEST_BODY_FAILED`、`MISSING_RESPONSE` 等服务端错误码；缺少 Web 请求上下文构造 `LogRequest` 时会抛出对应异常。
+- **错误处理**：`LogErrorCode` 定义了 `MISSING_REQUEST`、`READ_REQUEST_BODY_FAILED`、`MISSING_RESPONSE` 等服务端错误码；缺少 Web 请求上下文构造 `LogRequest` 时会抛出对应异常。模块内置 `i18n/omega/log/messages.properties` 与 `messages_zh_CN.properties`，对应消息 Key 为 `error.log.missing-request`、`error.log.read-request-body-failed`、`error.log.missing-response`，可配合 `omega-i18n-spring-boot-starter` 按请求 Locale 解析。
 
 ## 相关文档
 

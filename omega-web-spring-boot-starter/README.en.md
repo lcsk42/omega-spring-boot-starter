@@ -6,15 +6,16 @@
 
 ## Overview
 
-`omega-web-spring-boot-starter` targets servlet-style Spring MVC applications built on Java 21 and Spring Boot 3.3.x. It auto-configures common web components through `WebAutoConfiguration` and `FeignSupportConfig`, and transitively brings in `omega-json-jackson`, `omega-api-doc`, `omega-common`, OpenFeign, Actuator, Nacos Discovery, Hibernate Validator, LoadBalancer, and Caffeine.
+`omega-web-spring-boot-starter` targets servlet-style Spring MVC applications built on Java 21 and Spring Boot 3.3.x. It auto-configures common web components through `WebAutoConfiguration` and `FeignSupportConfig`, and transitively brings in `omega-json-jackson`, `omega-api-doc`, `omega-common`, `omega-i18n`, OpenFeign, Actuator, Nacos Discovery, Hibernate Validator, LoadBalancer, and Caffeine.
 
 Both auto-configuration classes are registered in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`, so adding the dependency is enough—no manual `@Enable*` annotation is needed. The bundled `classpath:default-web.yml` sets `server.port` to `0` (random port) and narrows the exposed Actuator endpoints; real applications will usually override these defaults in `application.yml`.
 
 ## Features
 
 - **Unified responses**: `GlobalResultHandler` wraps non-`Result` return values of `@RestController` methods into `Result<T>` and attaches a `Request-Id`; `@RawResponse` on a class or method skips wrapping.
-- **Global exception handling**: `GlobalExceptionHandler` handles validation exceptions, `AbstractException` business exceptions, and uncaught throwables, mapping HTTP status codes by error source.
-- **Validation**: registers a `MessageSource`-backed `Validator` and provides the `@EnumValue` and `@JsonString` constraints plus `ValidationGroup.Create` / `ValidationGroup.Update` groups.
+- **Global exception handling**: `GlobalExceptionHandler` handles validation exceptions, `AbstractException` business exceptions, and uncaught throwables, maps HTTP status codes by error source, and resolves messages through `I18nMessageResolver` using the request locale.
+- **Validation**: registers a `MessageSource`-backed `Validator` and provides the `@EnumValue` and `@JsonString` constraints plus `ValidationGroup.Create` / `ValidationGroup.Update` groups, with localized validation messages.
+- **i18n integration**: registers an `Accept-Language`-based `OmegaLocaleResolver` and `I18nLocaleFilter`, synchronizes `LocaleContextHolder` / `I18nContext`, and sets the `Content-Language` response header.
 - **Enum parameter conversion**: `BaseEnumConverterFactory` converts request parameter strings into enums by `BaseEnum#getValue()`.
 - **User context propagation**: `UserTransmitFilter` parses `Authorization: Bearer ...`, resolves a `BaseUserInfoDTO` through the replaceable `TokenService`, stores it in `UserContext`, and clears it after the request.
 - **Feign support**: unwraps downstream `Result<T>` responses, forwards request headers (filtering hop-by-hop headers), disables retries, and enables inheritable thread context on `DispatcherServlet`.
@@ -100,14 +101,33 @@ public class UserController {
 
 | Exception | HTTP status | Response body |
 | --- | --- | --- |
-| `MethodArgumentNotValidException` | 400 | `Result.fail(CLIENT_ERROR, "Valid Exception", fieldErrors)`, where `data` maps field names to lists of messages |
-| `AbstractException` (`ErrorSourceEnum.CLIENT`) | 400 | `Result.fail(ex)` with the error code and message |
+| `MethodArgumentNotValidException` | 400 | `Result.fail(CLIENT_ERROR, message, fieldErrors)`; `message` resolves `error.common.validation.failed`, and `data` maps field names to lists of messages |
+| `AbstractException` (`ErrorSourceEnum.CLIENT`) | 400 | `Result.fail(errorCode, localizedMessage)`, resolved from `messageKey` + `messageArgs` with the request locale; a missing key returns the key |
 | `AbstractException` (`ErrorSourceEnum.SERVICE`) | 500 | Same as above |
 | `AbstractException` (`ErrorSourceEnum.REMOTE`) | 503 | Same as above |
 | `AbstractException` (null source) | 500 | Same as above |
-| Any other `Throwable` | 500 | `Result.fail(throwable.getMessage())` |
+| Any other `Throwable` | 500 | Localized `error.common.internal-error` message; internal details are hidden unless `framework.i18n.expose-internal-message=true` |
 
 Responses include a `requestId` when possible: the `Request-Id` header is used first, otherwise a new UUID is generated.
+
+### Internationalization (i18n)
+
+This module transitively depends on `omega-i18n-spring-boot-starter` and auto-registers:
+
+- `localeResolver` (bean named `localeResolver`, type `OmegaLocaleResolver`): parses the request locale from `Accept-Language` with quality weights and default-locale fallback; supports a request-scoped override via `request.setAttribute(OmegaLocaleResolver.LOCALE_OVERRIDE_ATTRIBUTE, locale)`.
+- `i18nLocaleFilter` (order `Ordered.HIGHEST_PRECEDENCE + 10`): writes the resolved locale to `LocaleContextHolder` and `I18nContext`, sets the `Content-Language` response header, and cleans up in `finally`.
+- `GlobalExceptionHandler` and `Validator` resolve `ErrorCode`, `AbstractException`, validation constraint, and generic error messages through `I18nMessageResolver` / `MessageSource`; all text comes from properties bundles, and exception objects hold no localized literals.
+
+```java
+// Clients select a language with the standard header:
+// Accept-Language: en-US,en;q=0.9
+@GetMapping("/users/{id}")
+public Result<UserDTO> getUser(@PathVariable Long id) {
+    return Result.ok(userService.getUser(id));
+}
+```
+
+Missing or unsupported locales fall back to `framework.i18n.default-locale` (default `zh_CN`). See [omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.en.md) for full configuration and bundle conventions.
 
 ### Validation
 
@@ -156,8 +176,8 @@ public UserDTO create(@Validated(ValidationGroup.Create.class) @RequestBody Crea
 
 Constraint details:
 
-- `@EnumValue`: supports `value` (enum class; for `BaseEnum` it compares `BaseEnum#getValue()`, otherwise `toString()`), `enumValues` (explicit allowed string values, taking precedence over `value`), `method` (no-arg accessor used to obtain the compared value), and `message` (default `参数值无效`). `null` is considered valid; array and `Iterable` values are validated element by element.
-- `@JsonString`: blank strings are valid; otherwise `JacksonUtil.isJson` must parse the value as JSON.
+- `@EnumValue`: supports `value` (enum class; for `BaseEnum` it compares `BaseEnum#getValue()`, otherwise `toString()`), `enumValues` (explicit allowed string values, taking precedence over `value`), `method` (no-arg accessor used to obtain the compared value), and `message` (default `{validation.enum.invalid}`, resolved by the message source for the current locale). `null` is considered valid; array and `Iterable` values are validated element by element.
+- `@JsonString`: blank strings are valid; otherwise `JacksonUtil.isJson` must parse the value as JSON; `message` defaults to `{validation.json.invalid}` and supports i18n.
 - `ValidationGroup`: extends `jakarta.validation.groups.Default` and provides the `Create` and `Update` sub-groups.
 
 ### User Context and TokenService
@@ -246,11 +266,13 @@ This module has no `@ConfigurationProperties` class; all configuration comes fro
 | `framework.gateway.token-secret` | `String` | none | Fallback secret when `framework.web.token-secret` is empty |
 | `FRAMEWORK_GATEWAY_TOKEN_SECRET` | environment variable | none | Fallback secret when both properties above are empty |
 
+i18n settings are provided by `omega-i18n-spring-boot-starter` under `framework.i18n` (for example `framework.i18n.default-locale` and `framework.i18n.supported-locales`); see the [i18n module documentation](../omega-i18n-spring-boot-starter/README.en.md).
+
 `default-web.yml` is loaded via `@PropertySource` and `YamlPropertySourceFactory`; values from `application.yml`, a config center, or command-line arguments override these defaults.
 
 ## Extension and Customization
 
-- The following beans use `@ConditionalOnMissingBean` and can be replaced by declaring your own bean of the same type: `GlobalExceptionHandler`, `GlobalResultHandler`, `TokenService`, and `Validator`.
+- The following beans use `@ConditionalOnMissingBean` and can be replaced by declaring your own bean of the same type: `GlobalExceptionHandler`, `GlobalResultHandler`, `TokenService`, `Validator`, and `localeResolver` (bean name `localeResolver`).
 - `WebConfiguration` implements `WebMvcConfigurer` and forwards `/` to `/actuator`. Add your own `WebMvcConfigurer` for custom root handling, interceptors, and similar behavior.
 - Two `RestTemplate` beans are registered: `simpleRestTemplate` (backed by a `SimpleClientHttpRequestFactory` with 5-second connect and read timeouts) and `restTemplate` from Feign support (with JSON converters for `text/html` and `text/plain`). Use `@Qualifier` if you inject by type and need a specific one.
 - To disable an auto-configuration, exclude `WebAutoConfiguration` or `FeignSupportConfig` using standard Spring Boot mechanisms.
@@ -262,4 +284,5 @@ This module has no `@ConfigurationProperties` class; all configuration comes fro
 - [API documentation module omega-api-doc-spring-boot-starter](../omega-api-doc-spring-boot-starter/README.en.md)
 - [Common utilities module omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.en.md)
 - [Conventions module omega-convention-spring-boot-starter](../omega-convention-spring-boot-starter/README.en.md)
+- [i18n module omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.en.md)
 - [Gateway module omega-gateway-spring-boot-starter](../omega-gateway-spring-boot-starter/README.en.md)

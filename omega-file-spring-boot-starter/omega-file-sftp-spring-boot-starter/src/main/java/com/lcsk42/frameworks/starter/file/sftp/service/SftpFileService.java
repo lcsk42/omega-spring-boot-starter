@@ -5,6 +5,7 @@ import com.jcraft.jsch.ChannelSftp;
 import com.jcraft.jsch.JSch;
 import com.jcraft.jsch.Session;
 import com.jcraft.jsch.SftpException;
+import com.lcsk42.frameworks.starter.convention.errorcode.FileErrorCode;
 import com.lcsk42.frameworks.starter.convention.exception.ServiceException;
 import com.lcsk42.frameworks.starter.core.constant.StringConstant;
 import com.lcsk42.frameworks.starter.file.core.config.FileUploadProperties;
@@ -58,7 +59,8 @@ public class SftpFileService implements FileService {
                 channelSftp.put(inputStream, filename);
             }
         } catch (Exception e) {
-            throw new ServiceException("Failed to upload file: %s/%s".formatted(bucketName, key));
+            throw ServiceException.of("error.file.upload-failed-detail",
+                    new Object[] {bucketName + "/" + key}, FileErrorCode.FILE_UPLOAD_FAILED);
         }
 
         return key;
@@ -73,7 +75,8 @@ public class SftpFileService implements FileService {
             }
             channelSftp.rm(key);
         } catch (Exception e) {
-            throw new ServiceException("Failed to delete file: %s/%s".formatted(bucketName, key));
+            throw ServiceException.of("error.file.delete-failed-detail",
+                    new Object[] {bucketName + "/" + key}, FileErrorCode.FILE_DELETE_FAILED);
         }
     }
 
@@ -88,8 +91,8 @@ public class SftpFileService implements FileService {
             }
             channelSftp.rename(oldKey, newPath);
         } catch (Exception e) {
-            throw new ServiceException(
-                    "Failed to rename file: %s/%s".formatted(bucketName, oldKey));
+            throw ServiceException.of("error.file.rename-failed-detail",
+                    new Object[] {bucketName + "/" + oldKey}, FileErrorCode.FILE_MOVE_FAILED);
         }
     }
 
@@ -103,7 +106,8 @@ public class SftpFileService implements FileService {
             }
             return channelSftp.get(key);
         } catch (Exception e) {
-            throw new ServiceException("Failed to download file: %s/%s".formatted(bucketName, key));
+            throw ServiceException.of("error.file.download-failed-detail",
+                    new Object[] {bucketName + "/" + key}, FileErrorCode.FILE_DOWNLOAD_FAILED);
         }
     }
 
@@ -141,11 +145,9 @@ public class SftpFileService implements FileService {
             if (newSession != null) {
                 newSession.disconnect();
             }
-            throw new ServiceException(
-                    "Connection to FTP server failed: %s@%s:%s"
-                            .formatted(properties.getAccessKeyId(), hostname, port),
-                    e,
-                    com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode.SERVICE_ERROR);
+            throw ServiceException.of("error.file.connection-failed",
+                    new Object[] {properties.getAccessKeyId() + "@" + hostname + ":" + port}, e,
+                    FileErrorCode.SFTP_OPERATION_FAILED);
         }
     }
 
@@ -156,7 +158,8 @@ public class SftpFileService implements FileService {
      */
     static String[] parseEndpoint(String endpoint) {
         if (StringUtils.isBlank(endpoint)) {
-            throw new ServiceException("SFTP endpoint must not be blank");
+            throw ServiceException.of("error.file.endpoint-blank", null,
+                    FileErrorCode.FILE_PATH_ILLEGAL);
         }
         String trimmed = endpoint.trim();
         int firstColon = trimmed.indexOf(StringConstant.COLON);
@@ -178,7 +181,8 @@ public class SftpFileService implements FileService {
             if (e.id == ChannelSftp.SSH_FX_NO_SUCH_FILE) {
                 return false;
             }
-            throw new ServiceException("Failed to check directory existence: " + directoryPath);
+            throw ServiceException.of("error.file.directory-check-failed",
+                    new Object[] {directoryPath}, FileErrorCode.FILE_IO_EXCEPTION);
         }
     }
 
@@ -201,7 +205,8 @@ public class SftpFileService implements FileService {
             }
             return true;
         } catch (SftpException ignored) {
-            throw new ServiceException("Failed to create directory: " + directoryPath);
+            throw ServiceException.of("error.file.create-directory-failed",
+                    new Object[] {directoryPath}, FileErrorCode.FILE_IO_EXCEPTION);
         }
     }
 

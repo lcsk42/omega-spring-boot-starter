@@ -12,7 +12,7 @@ The module depends on `omega-cache-redisson-spring-boot-starter`, `omega-common-
 
 ## Features
 
-- `@RateLimiter` supports `type`, `name`, `key` (SpEL), `rate`, `interval`, `unit`, and `message`.
+- `@RateLimiter` supports `type`, `name`, `key` (SpEL), `rate`, `interval`, `unit`, and `messageKey`.
 - Three limit types: `GLOBAL` (global), `IP` (per client IP), and `CLUSTER` (per Redisson client instance).
 - `@RateLimiters` combines multiple `@RateLimiter` rules on one method.
 - Rate limiter keys can use a fixed name, the default method signature, or a dynamic SpEL expression, all prefixed with a configurable prefix.
@@ -72,7 +72,7 @@ public class ItemController {
 }
 ```
 
-This allows at most 10 requests per second for the method. Requests beyond that throw `RateLimiterException` with the default message "操作过于频繁，请稍后再试".
+This allows at most 10 requests per second for the method. Requests beyond that throw `RateLimiterException`. When the annotation `messageKey` is blank, the default key `error.rate-limiter.too-many-requests` is used; otherwise the value is treated directly as an i18n message key, never as literal text.
 
 ## Usage
 
@@ -88,7 +88,7 @@ This allows at most 10 requests per second for the method. Requests beyond that 
 | `rate` | `int` / `Integer.MAX_VALUE` | Number of permits per interval (the rate). Set it explicitly in practice. |
 | `interval` | `int` / `0` | Rate interval. Set it explicitly in practice. |
 | `unit` | `TimeUnit` / `MILLISECONDS` | Time unit for `interval`. |
-| `message` | `String` / `操作过于频繁，请稍后再试` | Message carried by the exception when the limit is hit. |
+| `messageKey` | `String` / `""` | i18n message key; when blank, uses the default key `error.rate-limiter.too-many-requests`. |
 
 ### Global limit (GLOBAL, default)
 
@@ -163,7 +163,7 @@ public Result<Long> create(@RequestHeader("User-Id") Long userId, @RequestBody O
 }
 ```
 
-- Rules are checked in declaration order; if any rule cannot acquire a permit, `RateLimiterException` carrying that rule's `message` is thrown.
+- Rules are checked in declaration order; if any rule cannot acquire a permit, `RateLimiterException` carrying that rule's `messageKey` (or the default key when blank) is thrown.
 - Permits already acquired by earlier rules are not returned when a later rule rejects.
 
 ### Key generation and limiter updates
@@ -185,10 +185,12 @@ Redis connections (`spring.data.redis.host`, `spring.data.redis.port`, etc.) are
 
 | Type | Description |
 | --- | --- |
-| `RateLimiterException` | Extends `ServiceException`; thrown when no permit is acquired, with the message from `@RateLimiter.message`. |
-| `RateLimiterErrorCode.RATE_LIMITER_EXCEPTION` | Unexpected errors during limiting are wrapped in this error with message "服务器限流异常，请稍候再试". |
-| `RateLimiterErrorCode.RATE_LIMITER_KEY_EVAL_EXCEPTION` | SpEL key evaluation returned `null`, message "限流 Key 解析错误". |
-| `RateLimiterErrorCode.RATE_LIMITER_GET_IP_EXCEPTION` | `IP` mode has no request context, message "限流获取 IP 失败". |
+| `RateLimiterException` | Extends `ServiceException`; thrown when no permit is acquired, with message key from `@RateLimiter.messageKey` (default key `error.rate-limiter.too-many-requests` when blank). |
+| `RateLimiterErrorCode.RATE_LIMITER_EXCEPTION` | Unexpected errors during limiting are wrapped in this error with key `error.rate-limiter.rate-limiter-exception`. |
+| `RateLimiterErrorCode.RATE_LIMITER_KEY_EVAL_EXCEPTION` | SpEL key evaluation returned `null`, key `error.rate-limiter.rate-limiter-key-eval-exception`. |
+| `RateLimiterErrorCode.RATE_LIMITER_GET_IP_EXCEPTION` | `IP` mode has no request context, key `error.rate-limiter.rate-limiter-get-ip-exception`. |
+
+The module ships `i18n/omega/rate-limiter/messages.properties` and `messages_zh_CN.properties` with all Chinese and English text. Together with `omega-i18n-spring-boot-starter` and the Web/Gateway exception handlers, responses are localized according to `Accept-Language`; when i18n is disabled, the exception handler returns the message key.
 
 ## Extension and Customization
 

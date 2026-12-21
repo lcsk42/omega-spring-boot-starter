@@ -3,6 +3,7 @@ package com.lcsk42.frameworks.starter.excel.fesod.sheet.util;
 
 import com.lcsk42.frameworks.starter.common.util.time.DatePattern;
 import com.lcsk42.frameworks.starter.common.util.time.LocalDateTimeUtil;
+import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.convention.exception.ServiceException;
 import com.lcsk42.frameworks.starter.excel.fesod.sheet.converters.ExcelBaseEnumConverter;
 import com.lcsk42.frameworks.starter.excel.fesod.sheet.converters.ExcelBigNumberConverter;
@@ -80,7 +81,8 @@ public final class ExcelUtil {
             log.error("Export excel occurred an error: {}. fileName: {}.", e.getMessage(), fileName,
                     e);
             response.reset();
-            throw new ServiceException("导出 Excel 出现错误");
+            throw ServiceException.of("error.excel.export-failed", null,
+                    BaseErrorCode.SERVICE_ERROR);
         }
     }
 }

@@ -160,9 +160,9 @@ public interface FileService {
         try (InputStream inputStream = downloadFile(oldKey, bucketName)) {
             return uploadFile(inputStream, fileName, bucketName);
         } catch (java.io.IOException e) {
-            throw new com.lcsk42.frameworks.starter.convention.exception.ServiceException(
-                    "File copy failed: " + oldKey, e,
-                    com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode.SERVICE_ERROR);
+            throw com.lcsk42.frameworks.starter.convention.exception.ServiceException.of(
+                    "error.file.copy-failed-detail", new Object[] {oldKey}, e,
+                    com.lcsk42.frameworks.starter.convention.errorcode.FileErrorCode.FILE_COPY_FAILED);
         }
     }
 

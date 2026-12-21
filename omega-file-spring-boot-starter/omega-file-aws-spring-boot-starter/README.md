@@ -137,7 +137,7 @@ public class ManualS3Example {
 ## 实现细节与注意事项
 
 - **客户端构建**：构造函数使用 `AwsBasicCredentials` + `StaticCredentialsProvider` 创建客户端，不启用默认凭证链；`S3Client` 与 `S3Presigner` 均设置 `endpointOverride` 与 path-style 访问，`S3Client` 关闭 `chunkedEncodingEnabled`。
-- **上传**：先把输入流复制到本地临时文件（`File.createTempFile("upload-", ".tmp")`），再通过 `RequestBody.fromInputStream` 携带确定长度上传，`finally` 中删除临时文件；因此需要本地临时目录可写并具备足够空间。IO 异常包装为 `ServiceException("File upload failed: " + fileName)`，错误码 `BaseErrorCode.SERVICE_ERROR`。
+- **上传**：先把输入流复制到本地临时文件（`File.createTempFile("upload-", ".tmp")`），再通过 `RequestBody.fromInputStream` 携带确定长度上传，`finally` 中删除临时文件；因此需要本地临时目录可写并具备足够空间。IO 异常包装为携带 `error.file.upload-failed-detail` 与 `FileErrorCode.FILE_UPLOAD_FAILED` 的 `ServiceException`，可由 i18n 消息源按请求语言解析。
 - **复制**：覆盖了默认实现，使用 `CopyObjectRequest` 在同一 `bucketName` 内从 `oldKey` 复制到 `buildKey(fileName, false)` 生成的新永久 key，返回新 key；不提供跨 bucket 复制。
 - **重命名**：先复制到 `buildKey(newFileName, false)` 生成的新 key，再删除旧对象；由于方法返回 `void`，调用方无法直接获得新 key。
 - **删除**：`deleteFile` 调用 `deleteObject`；`deleteFiles` 覆盖为 `deleteObjects` 批量删除。

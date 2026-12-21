@@ -10,6 +10,8 @@
 
 The core module abstracts storage differences behind the `FileService` interface and uses Java `ServiceLoader` (SPI) inside its Spring Boot auto-configuration to discover implementations on the classpath. The `FileService` bean is selected automatically when there is a single implementation, or by configuration when several are present.
 
+File-domain error messages ship in `omega-file-core-spring-boot-starter` under `i18n/omega/file/messages.properties` and `messages_zh_CN.properties`. Storage providers throw localized exceptions with `ServiceException.of(messageKey, args, FileErrorCode)`, which are rendered in the request language by `omega-i18n-spring-boot-starter` together with the Web/Gateway exception handlers.
+
 ## Modules
 
 | Module | Description |

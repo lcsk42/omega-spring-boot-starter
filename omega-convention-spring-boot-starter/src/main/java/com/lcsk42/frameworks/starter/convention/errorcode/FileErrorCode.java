@@ -14,230 +14,230 @@ public enum FileErrorCode implements ErrorCode {
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(1),
-            "File Not Found"),
+            "error.file.file-not-found"),
     FILE_IS_EMPTY(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(2),
-            "File Is Empty"),
+            "error.file.file-is-empty"),
     FILE_NAME_ILLEGAL(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(3),
-            "File Name Illegal"),
+            "error.file.file-name-illegal"),
     FILE_PATH_ILLEGAL(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(4),
-            "File Path Illegal"),
+            "error.file.file-path-illegal"),
     FILE_EXTENSION_MISSING(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(5),
-            "File Extension Missing"),
+            "error.file.file-extension-missing"),
     FILE_EXTENSION_MISMATCH(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(6),
-            "File Extension Mismatch"),
+            "error.file.file-extension-mismatch"),
     FILE_TYPE_NOT_ALLOWED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(7),
-            "File Type Not Allowed"),
+            "error.file.file-type-not-allowed"),
     FILE_SIZE_EXCEEDED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(8),
-            "File Size Exceeded"),
+            "error.file.file-size-exceeded"),
     FILE_TOTAL_SIZE_EXCEEDED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(9),
-            "File Total Size Exceeded"),
+            "error.file.file-total-size-exceeded"),
     FILE_COUNT_EXCEEDED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(10),
-            "File Count Exceeded"),
+            "error.file.file-count-exceeded"),
     FILE_ALREADY_EXISTS(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(11),
-            "File Already Exists"),
+            "error.file.file-already-exists"),
     FILE_ACCESS_DENIED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(12),
-            "File Access Denied"),
+            "error.file.file-access-denied"),
     FILE_DOWNLOAD_FORBIDDEN(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(13),
-            "File Download Forbidden"),
+            "error.file.file-download-forbidden"),
     FILE_UPLOAD_INTERRUPTED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(14),
-            "File Upload Interrupted"),
+            "error.file.file-upload-interrupted"),
     FILE_EXPIRED(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(15),
-            "File Expired"),
+            "error.file.file-expired"),
     FILE_ID_INVALID(
             ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(16),
-            "File Id Invalid"),
+            "error.file.file-id-invalid"),
 
 
     FILE_IO_EXCEPTION(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(1),
-            "File Io Exception"),
+            "error.file.file-io-exception"),
     FILE_UPLOAD_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(2),
-            "File Upload Failed"),
+            "error.file.file-upload-failed"),
     FILE_DOWNLOAD_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(3),
-            "File Download Failed"),
+            "error.file.file-download-failed"),
     FILE_READ_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(4),
-            "File Read Failed"),
+            "error.file.file-read-failed"),
     FILE_WRITE_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(5),
-            "File Write Failed"),
+            "error.file.file-write-failed"),
     FILE_SAVE_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(6),
-            "File Save Failed"),
+            "error.file.file-save-failed"),
     FILE_DELETE_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(7),
-            "File Delete Failed"),
+            "error.file.file-delete-failed"),
     FILE_COPY_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(8),
-            "File Copy Failed"),
+            "error.file.file-copy-failed"),
     FILE_MOVE_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(9),
-            "File Move Failed"),
+            "error.file.file-move-failed"),
     FILE_COMPRESS_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(10),
-            "File Compress Failed"),
+            "error.file.file-compress-failed"),
     FILE_DECOMPRESS_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(11),
-            "File Decompress Failed"),
+            "error.file.file-decompress-failed"),
     FILE_PARSE_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(12),
-            "File Parse Failed"),
+            "error.file.file-parse-failed"),
     FILE_FORMAT_INVALID(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(13),
-            "File Format Invalid"),
+            "error.file.file-format-invalid"),
     FILE_MD5_MISMATCH(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(14),
-            "File Md5 Mismatch"),
+            "error.file.file-md5-mismatch"),
     FILE_CHECKSUM_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(15),
-            "File Checksum Failed"),
+            "error.file.file-checksum-failed"),
     FILE_STORAGE_UNAVAILABLE(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(16),
-            "File Storage Unavailable"),
+            "error.file.file-storage-unavailable"),
     FILE_STORAGE_FULL(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(17),
-            "File Storage Full"),
+            "error.file.file-storage-full"),
     FILE_UPLOAD_TIMEOUT(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(18),
-            "File Upload Timeout"),
+            "error.file.file-upload-timeout"),
     FILE_DOWNLOAD_TIMEOUT(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(19),
-            "File Download Timeout"),
+            "error.file.file-download-timeout"),
     FILE_STREAM_CLOSE_FAILED(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(20),
-            "File Stream Close Failed"),
+            "error.file.file-stream-close-failed"),
 
     REMOTE_FILE_FETCH_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(1),
-            "Remote File Fetch Failed"),
+            "error.file.remote-file-fetch-failed"),
     OSS_UPLOAD_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(2),
-            "Oss Upload Failed"),
+            "error.file.oss-upload-failed"),
     OSS_DOWNLOAD_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(3),
-            "Oss Download Failed"),
+            "error.file.oss-download-failed"),
     OSS_DELETE_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(4),
-            "Oss Delete Failed"),
+            "error.file.oss-delete-failed"),
     OSS_BUCKET_NOT_FOUND(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(5),
-            "Oss Bucket Not Found"),
+            "error.file.oss-bucket-not-found"),
     OSS_ACCESS_DENIED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(6),
-            "Oss Access Denied"),
+            "error.file.oss-access-denied"),
     OSS_TIMEOUT(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(7),
-            "Oss Timeout"),
+            "error.file.oss-timeout"),
     FTP_OPERATION_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(8),
-            "Ftp Operation Failed"),
+            "error.file.ftp-operation-failed"),
     SFTP_OPERATION_FAILED(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(9),
-            "Sftp Operation Failed"),
+            "error.file.sftp-operation-failed"),
             ;
 
     /**
@@ -256,10 +256,7 @@ public enum FileErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

@@ -6,7 +6,7 @@
 
 ## Overview
 
-`omega-gateway-spring-boot-starter` targets Spring Cloud Gateway reactive applications built on Java 21, Spring Boot 3.3.x, Spring Cloud 2023.0.x, and Spring Cloud Alibaba. `GatewayAutoConfiguration` registers `RequestIdFilter`, `TokenValidateGlobalFilter`, `GatewayExceptionHandler`, and the `DevToolsController` helper endpoint, and transitively brings in Gateway, LoadBalancer, Nacos Discovery, Actuator, Caffeine, Knife4j Gateway, `omega-core`, `omega-common`, and `omega-json-jackson`.
+`omega-gateway-spring-boot-starter` targets Spring Cloud Gateway reactive applications built on Java 21, Spring Boot 3.3.x, Spring Cloud 2023.0.x, and Spring Cloud Alibaba. `GatewayAutoConfiguration` registers `RequestIdFilter`, `TokenValidateGlobalFilter`, `GatewayExceptionHandler`, and the `DevToolsController` helper endpoint, and transitively brings in Gateway, LoadBalancer, Nacos Discovery, Actuator, Caffeine, Knife4j Gateway, `omega-core`, `omega-common`, `omega-i18n`, and `omega-json-jackson`.
 
 The auto-configuration is registered in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and uses `@AutoConfigureBefore(ErrorWebFluxAutoConfiguration.class)` to run before Spring Boot's default WebFlux error handling. It activates automatically after adding the dependency. This module is based on WebFlux and should be used in a separate application from servlet web modules such as `omega-web-spring-boot-starter`.
 
@@ -14,7 +14,8 @@ The auto-configuration is registered in `META-INF/spring/org.springframework.boo
 
 - **Request-Id filter**: `RequestIdFilter` (`@Order(0)`) generates a UUID for requests without a `Request-Id` header and adds it to the request headers for downstream services and error responses.
 - **Token validation filter**: `TokenValidateGlobalFilter` (highest precedence) validates `Authorization: Bearer <JWT>` using `JwtUtil.parseToken`, with a global toggle, a method/path allowlist, and a built-in list of documentation paths.
-- **Unified exception handling**: `GatewayExceptionHandler` converts `NotFoundException`, `ResponseStatusException`, and unexpected throwables into unified `Result` JSON responses with status 404, the exception's own status, and 500 respectively.
+- **Unified exception handling**: `GatewayExceptionHandler` converts `NotFoundException`, `ResponseStatusException`, and unexpected throwables into unified `Result` JSON responses with status 404, the exception's own status, and 500 respectively, returning localized messages according to `Accept-Language`.
+- **i18n support**: registers `OmegaLocaleContextResolver` (`LocaleContextResolver`); token validation failures and exception responses resolve multilingual messages through `I18nMessageResolver` and set the `Content-Language` header.
 - **Default gateway configuration**: the bundled `default-gateway.yml` sets port `18080`, redirects `/` to `/doc.html`, enables the discovery locator, configures cache defaults, and provides basic Actuator settings.
 - **DevTools compatibility**: `DevToolsController` answers Chrome DevTools probes to `/.well-known/appspecific/com.chrome.devtools.json` with `{}`.
 - **Documentation aggregation dependency**: includes `knife4j-gateway-spring-boot-starter` so gateway-level API documentation aggregation can be enabled when needed.
@@ -84,7 +85,7 @@ framework:
    - A blank `method` matches any HTTP method; otherwise method names are compared case-insensitively.
    - `path` is matched with Spring `PathPattern` syntax, such as `/info`, `/info/`, or `/info/**`.
 4. The `Authorization` header must start with `Bearer ` and pass `JwtUtil.parseToken(token, tokenSecret)` (valid signature, not expired, non-blank secret). A valid token passes through.
-5. A missing or invalid token yields HTTP 401 with a JSON `Result`: `code` is `HttpStatus.UNAUTHORIZED.toString()` (that is, `401 UNAUTHORIZED`), `message` is `Unauthorized`, and `requestId` comes from the request header or a generated UUID.
+5. A missing or invalid token yields HTTP 401 with a JSON `Result`: `code` is `HttpStatus.UNAUTHORIZED.toString()` (that is, `401 UNAUTHORIZED`), `message` is resolved from `error.gateway.unauthorized` for the request locale (falling back to `Unauthorized`), `requestId` comes from the request header or a generated UUID, and `Content-Language` is set.
 
 Notes:
 
@@ -112,11 +113,20 @@ When the `Request-Id` header is missing or blank, `RequestIdFilter` generates a 
 
 | Exception | HTTP status | Response message (`Result.message`) |
 | --- | --- | --- |
-| `NotFoundException` | 404 | `Not Found` |
-| `ResponseStatusException` | The exception's status code | The exception `reason`, or `Unknown error` when absent |
-| Any other `Throwable` | 500 | `Internal Server Error` |
+| `NotFoundException` | 404 | Resolves `error.gateway.not-found`, falling back to `Not Found` |
+| `ResponseStatusException` | The exception's status code | Keeps a non-blank exception `reason`; otherwise resolves the status-specific `error.gateway.*` key (400/401/403/404/405/429/500/503, etc.) |
+| Any other `Throwable` | 500 | Resolves `error.gateway.internal-error`, falling back to `Internal Server Error` without exposing internal details |
 
-The response `Content-Type` is always `application/json`, and the body is written by `ServerUtil.write` as `Result.fail(statusCode.toString(), message).withRequestId(requestId)`. `requestId` comes from the `Request-Id` request header or a newly generated UUID.
+The response `Content-Type` is always `application/json`, `Content-Language` is set, and the body is written by `ServerUtil.write` as `Result.fail(statusCode.toString(), message).withRequestId(requestId)`. `requestId` comes from the `Request-Id` request header or a newly generated UUID.
+
+### Internationalization (i18n)
+
+This module transitively depends on `omega-i18n-spring-boot-starter`:
+
+- Registers the `LocaleContextResolver` bean `omegaLocaleContextResolver` (`OmegaLocaleContextResolver`), which resolves the locale from `Accept-Language` and supports per-exchange overrides in `ServerWebExchange` attributes.
+- `GatewayExceptionHandler` and `TokenValidateGlobalFilter` obtain the locale from the `ServerWebExchange` / `LocaleContextResolver` and resolve `error.gateway.*` messages through `I18nMessageResolver` without relying on ThreadLocal.
+- WebFlux responses also set `Content-Language`; the default locale and supported locales are controlled by `framework.i18n.*`; see [i18n module documentation](../omega-i18n-spring-boot-starter/README.en.md).
+- The gateway preserves the `Accept-Language` request header when forwarding, allowing downstream services to respond in the same language.
 
 ### Default YAML Behavior
 
@@ -161,6 +171,7 @@ The bundled default YAML also contains these keys:
 - Define business routes by overriding `spring.cloud.gateway.routes`; the discovery locator and Nacos Discovery follow native Spring Cloud Gateway / Nacos configuration.
 - Knife4j Gateway aggregation: the module includes `knife4j-gateway-spring-boot-starter`; its aggregation switch defaults to off and the bundled YAML does not set `knife4j.gateway.*`. Enable and configure it per Knife4j Gateway properties when needed.
 - To change the error response format, replace `GatewayExceptionHandler` or reuse `ServerUtil.write` to emit the unified `Result` structure.
+- To customize locale resolution, declare your own `LocaleContextResolver` bean to override the default `omegaLocaleContextResolver`.
 
 ## Related Documentation
 
@@ -168,3 +179,4 @@ The bundled default YAML also contains these keys:
 - [Web module omega-web-spring-boot-starter](../omega-web-spring-boot-starter/README.en.md)
 - [API documentation module omega-api-doc-spring-boot-starter](../omega-api-doc-spring-boot-starter/README.en.md)
 - [Common utilities module omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.en.md)
+- [i18n module omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.en.md)

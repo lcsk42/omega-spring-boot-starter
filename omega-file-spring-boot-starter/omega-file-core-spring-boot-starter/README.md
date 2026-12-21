@@ -171,7 +171,18 @@ public class FileUsageExample {
 | `URL generatePreSignedDownloadUrl(String key, String bucketName, Duration duration)` | 默认抛出 `UnsupportedOperationException`，由实现覆盖 |
 | `URL generatePreSignedUploadUrl(String key, String bucketName, Duration duration)` | 默认抛出 `UnsupportedOperationException`，由实现覆盖 |
 
-所有带“默认 bucket”含义的重载都使用 `getUploadProperties().getBucketName()`。`copyFile` 的默认实现通过 `downloadFile` 读取源文件，使用 try-with-resources 关闭下载流，并将 `IOException` 包装为 `ServiceException`（`BaseErrorCode.SERVICE_ERROR`）。
+所有带“默认 bucket”含义的重载都使用 `getUploadProperties().getBucketName()`。`copyFile` 的默认实现通过 `downloadFile` 读取源文件，使用 try-with-resources 关闭下载流，并将 `IOException` 包装为携带 `error.file.copy-failed-detail` 消息 Key 与 `FileErrorCode.FILE_COPY_FAILED` 的 `ServiceException`。
+
+### 国际化（i18n）
+
+本模块内置文件域消息包：
+
+```text
+i18n/omega/file/messages.properties
+i18n/omega/file/messages_zh_CN.properties
+```
+
+提供 `error.file.upload-failed-detail`、`error.file.not-found-detail`、`error.file.copy-failed-detail` 等消息 Key。异常携带 `messageKey` 与 `messageArgs`，配合 `omega-i18n-spring-boot-starter` 与 Web/Gateway 异常处理器按请求 `Accept-Language` 解析；未启用 i18n 时异常处理器返回 messageKey。
 
 ## 配置项
 

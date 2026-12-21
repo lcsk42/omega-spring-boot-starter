@@ -126,7 +126,7 @@ UserDTO converted = JacksonUtil.convert(Map.of("id", 1L), UserDTO.class);
 
 `JacksonUtil` 通过 `ApplicationContextHolder.getBean(ObjectMapper.class)` 延迟获取容器中的 `ObjectMapper`，因此需在 Spring 容器启动完成后使用。其行为约定如下：
 
-- `toJSON`、`toBean`、`toPrettyJson`、`findText`/`find`、`toTree` 在 JSON 处理失败时抛出 `JSONException`（继承自 `ServiceException`）。
+- `toJSON`、`toBean`、`toPrettyJson`、`findText`/`find`、`toTree` 在 JSON 处理失败时抛出 `JSONException`（技术异常，不参与业务国际化）。
 - `toJSON(null)` 返回 `null`；`toJSON(String)` 原样返回字符串。
 - `toBean` 的 JSON 为空白或目标类型为 `null` 时返回 `null`。
 - `convert` 的源对象或目标类型为 `null` 时返回 `null`。

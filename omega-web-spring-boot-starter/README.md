@@ -6,15 +6,16 @@
 
 ## 简介
 
-`omega-web-spring-boot-starter` 面向基于 Spring MVC 的 Servlet Web 应用，基于 Java 21 与 Spring Boot 3.3.x 构建。模块通过 `WebAutoConfiguration` 与 `FeignSupportConfig` 自动装配常用 Web 组件，并传递引入 `omega-json-jackson`、`omega-api-doc`、`omega-common`、OpenFeign、Actuator、Nacos Discovery、Hibernate Validator、LoadBalancer 与 Caffeine 等依赖。
+`omega-web-spring-boot-starter` 面向基于 Spring MVC 的 Servlet Web 应用，基于 Java 21 与 Spring Boot 3.3.x 构建。模块通过 `WebAutoConfiguration` 与 `FeignSupportConfig` 自动装配常用 Web 组件，并传递引入 `omega-json-jackson`、`omega-api-doc`、`omega-common`、`omega-i18n`、OpenFeign、Actuator、Nacos Discovery、Hibernate Validator、LoadBalancer 与 Caffeine 等依赖。
 
 两个自动配置类均已登记在 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`，引入依赖后自动生效，无需手动添加 `@Enable*` 注解。模块内置的 `classpath:default-web.yml` 会将 `server.port` 默认设为 `0`（随机端口）并收窄 Actuator 暴露端点，实际业务项目通常需要在 `application.yml` 中覆盖这些默认值。
 
 ## 功能特性
 
 - **统一响应包装**：`GlobalResultHandler` 自动将 `@RestController` 的非 `Result` 返回值包装为 `Result<T>`，并补充 `Request-Id`；支持在类或方法上使用 `@RawResponse` 跳过包装。
-- **全局异常处理**：`GlobalExceptionHandler` 统一处理参数校验异常、`AbstractException` 业务异常与未捕获异常，并按错误来源映射 HTTP 状态码。
-- **参数校验**：注册基于 `MessageSource` 的 `Validator`，提供 `@EnumValue`、`@JsonString` 校验注解以及 `ValidationGroup.Create` / `ValidationGroup.Update` 分组。
+- **全局异常处理**：`GlobalExceptionHandler` 统一处理参数校验异常、`AbstractException` 业务异常与未捕获异常，按错误来源映射 HTTP 状态码，并通过 `I18nMessageResolver` 按请求 Locale 解析错误消息。
+- **参数校验**：注册基于 `MessageSource` 的 `Validator`，提供 `@EnumValue`、`@JsonString` 校验注解以及 `ValidationGroup.Create` / `ValidationGroup.Update` 分组，校验消息支持国际化。
+- **国际化集成**：自动注册基于 `Accept-Language` 的 `OmegaLocaleResolver` 与 `I18nLocaleFilter`，同步 `LocaleContextHolder` / `I18nContext` 并输出 `Content-Language` 响应头。
 - **枚举参数转换**：`BaseEnumConverterFactory` 将请求参数中的字符串按 `BaseEnum#getValue()` 转换为对应枚举。
 - **用户上下文透传**：`UserTransmitFilter` 解析 `Authorization: Bearer ...`，通过可替换的 `TokenService` 将 `BaseUserInfoDTO` 写入 `UserContext`，并在请求结束后清理。
 - **Feign 支持**：自动解包下游 `Result<T>`、透传请求头（过滤逐跳头）、禁用自动重试、设置 `DispatcherServlet` 线程上下文可继承。
@@ -100,14 +101,33 @@ public class UserController {
 
 | 异常类型 | HTTP 状态码 | 响应体 |
 | --- | --- | --- |
-| `MethodArgumentNotValidException` | 400 | `Result.fail(CLIENT_ERROR, "Valid Exception", fieldErrors)`，`data` 为字段名到错误消息列表的映射 |
-| `AbstractException`（`ErrorSourceEnum.CLIENT`） | 400 | `Result.fail(ex)`，包含业务错误码与消息 |
+| `MethodArgumentNotValidException` | 400 | `Result.fail(CLIENT_ERROR, message, fieldErrors)`；`message` 解析 `error.common.validation.failed`，`data` 为字段名到错误消息列表的映射 |
+| `AbstractException`（`ErrorSourceEnum.CLIENT`） | 400 | `Result.fail(errorCode, localizedMessage)`，按 `messageKey` + `messageArgs` 与请求 Locale 解析消息；缺失 Key 时返回 Key |
 | `AbstractException`（`ErrorSourceEnum.SERVICE`） | 500 | 同上 |
 | `AbstractException`（`ErrorSourceEnum.REMOTE`） | 503 | 同上 |
 | `AbstractException`（来源为空） | 500 | 同上 |
-| 其它 `Throwable` | 500 | `Result.fail(throwable.getMessage())` |
+| 其它 `Throwable` | 500 | `Result.fail(error.common.internal-error 的本地化消息)`；默认不暴露内部异常消息，可通过 `framework.i18n.expose-internal-message=true` 开启 |
 
 上述响应都会尽量携带 `requestId`：优先取请求头 `Request-Id`，缺失时生成新的 UUID。
+
+### 国际化（i18n）
+
+本模块传递依赖 `omega-i18n-spring-boot-starter`，并自动注册以下 Bean：
+
+- `localeResolver`（Bean 名 `localeResolver`，类型 `OmegaLocaleResolver`）：从 `Accept-Language` 解析请求 Locale，支持 `q` 权重与默认 Locale 回退；支持通过 `request.setAttribute(OmegaLocaleResolver.LOCALE_OVERRIDE_ATTRIBUTE, locale)` 在当前请求内覆盖。
+- `i18nLocaleFilter`（Order = `Ordered.HIGHEST_PRECEDENCE + 10`）：将解析结果写入 `LocaleContextHolder` 与 `I18nContext`，设置响应头 `Content-Language`，并在 `finally` 中清理。
+- `GlobalExceptionHandler` 与 `Validator` 使用 `I18nMessageResolver` / `MessageSource` 解析 `ErrorCode`、`AbstractException`、校验注解与通用错误文案；所有文案来自 properties 消息包，异常对象不保存本地化字面量。
+
+```java
+// 客户端通过标准 Header 指定语言
+// Accept-Language: en-US,en;q=0.9
+@GetMapping("/users/{id}")
+public Result<UserDTO> getUser(@PathVariable Long id) {
+    return Result.ok(userService.getUser(id));
+}
+```
+
+未配置语言或语言不受支持时回退到 `framework.i18n.default-locale`（默认 `zh_CN`）。完整国际化配置与消息包规范见 [omega-i18n-spring-boot-starter 文档](../omega-i18n-spring-boot-starter/README.md)。
 
 ### 参数校验
 
@@ -156,8 +176,8 @@ public UserDTO create(@Validated(ValidationGroup.Create.class) @RequestBody Crea
 
 校验注解说明：
 
-- `@EnumValue`：支持 `value`（枚举类，默认按 `BaseEnum#getValue()` 比较，普通枚举按 `toString()` 比较）、`enumValues`（直接枚举允许的字符串值，优先级高于 `value`）、`method`（调用枚举的无参方法获取比较值）与 `message`（默认 `参数值无效`）。`null` 值视为通过；字段为数组或 `Iterable` 时会逐元素校验。
-- `@JsonString`：空字符串或空白字符串视为通过，否则要求内容能被 `JacksonUtil.isJson` 解析为 JSON。
+- `@EnumValue`：支持 `value`（枚举类，默认按 `BaseEnum#getValue()` 比较，普通枚举按 `toString()` 比较）、`enumValues`（直接枚举允许的字符串值，优先级高于 `value`）、`method`（调用枚举的无参方法获取比较值）与 `message`（默认 `{validation.enum.invalid}`，由消息源按 Locale 解析）。`null` 值视为通过；字段为数组或 `Iterable` 时会逐元素校验。
+- `@JsonString`：空字符串或空白字符串视为通过，否则要求内容能被 `JacksonUtil.isJson` 解析为 JSON；`message` 默认 `{validation.json.invalid}`，支持国际化。
 - `ValidationGroup`：继承 `jakarta.validation.groups.Default`，并提供 `Create`、`Update` 两个子分组。
 
 ### 用户上下文与 TokenService
@@ -246,11 +266,13 @@ public interface OrderClient {
 | `framework.gateway.token-secret` | `String` | 无 | `framework.web.token-secret` 为空时的回退密钥 |
 | `FRAMEWORK_GATEWAY_TOKEN_SECRET` | 环境变量 | 无 | 前两项均为空时的回退密钥 |
 
+国际化相关配置由 `omega-i18n-spring-boot-starter` 提供（前缀 `framework.i18n`，例如 `framework.i18n.default-locale`、`framework.i18n.supported-locales`），详见 [国际化模块文档](../omega-i18n-spring-boot-starter/README.md)。
+
 `default-web.yml` 由 `@PropertySource` + `YamlPropertySourceFactory` 加载，`application.yml`、配置中心或命令行参数中的同名配置会覆盖这些默认值。
 
 ## 扩展与自定义
 
-- 以下 Bean 均带有 `@ConditionalOnMissingBean`，声明同类型 Bean 即可覆盖默认实现：`GlobalExceptionHandler`、`GlobalResultHandler`、`TokenService`、`Validator`。
+- 以下 Bean 均带有 `@ConditionalOnMissingBean`，声明同类型 Bean 即可覆盖默认实现：`GlobalExceptionHandler`、`GlobalResultHandler`、`TokenService`、`Validator`、`localeResolver`（Bean 名 `localeResolver`）。
 - `WebConfiguration` 实现了 `WebMvcConfigurer`，会把根路径 `/` 转发到 `/actuator`；如业务需要自定义根路径行为或拦截器，可自行声明 `WebMvcConfigurer`。
 - 模块注册了两个 `RestTemplate` Bean：`simpleRestTemplate`（基于连接/读取超时均为 5 秒的 `SimpleClientHttpRequestFactory`）和 Feign 配置中的 `restTemplate`（额外支持 `text/html`、`text/plain` 的 JSON 转换）。按类型注入时如需明确指定，可使用 `@Qualifier`。
 - 如需禁用某个自动配置，可按 Spring Boot 标准方式排除对应类：`WebAutoConfiguration` 或 `FeignSupportConfig`。
@@ -262,4 +284,5 @@ public interface OrderClient {
 - [API 文档模块 omega-api-doc-spring-boot-starter](../omega-api-doc-spring-boot-starter/README.md)
 - [通用工具模块 omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.md)
 - [工程规约模块 omega-convention-spring-boot-starter](../omega-convention-spring-boot-starter/README.md)
+- [国际化模块 omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.md)
 - [网关模块 omega-gateway-spring-boot-starter](../omega-gateway-spring-boot-starter/README.md)

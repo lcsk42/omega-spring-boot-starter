@@ -5,15 +5,21 @@ import com.lcsk42.frameworks.starter.gateway.controller.DevToolsController;
 import com.lcsk42.frameworks.starter.gateway.filter.RequestIdFilter;
 import com.lcsk42.frameworks.starter.gateway.filter.TokenValidateGlobalFilter;
 import com.lcsk42.frameworks.starter.gateway.handler.GatewayExceptionHandler;
+import com.lcsk42.frameworks.starter.gateway.i18n.OmegaLocaleContextResolver;
+import com.lcsk42.frameworks.starter.i18n.config.I18nProperties;
+import com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.web.reactive.error.ErrorWebFluxAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.web.server.i18n.LocaleContextResolver;
 
 @Slf4j
 @AutoConfigureBefore(ErrorWebFluxAutoConfiguration.class)
@@ -39,8 +45,12 @@ public class GatewayAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public TokenValidateGlobalFilter tokenValidateGlobalFilter(
-            GatewayConfiguration gatewayConfiguration) {
-        return new TokenValidateGlobalFilter(gatewayConfiguration);
+            GatewayConfiguration gatewayConfiguration,
+            ObjectProvider<I18nMessageResolver> messageResolverProvider,
+            ObjectProvider<LocaleContextResolver> localeContextResolverProvider) {
+        return new TokenValidateGlobalFilter(gatewayConfiguration,
+                messageResolverProvider.getIfAvailable(),
+                localeContextResolverProvider.getIfAvailable());
     }
 
     /**
@@ -50,8 +60,24 @@ public class GatewayAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    public GatewayExceptionHandler gatewayExceptionHandler() {
-        return new GatewayExceptionHandler();
+    public GatewayExceptionHandler gatewayExceptionHandler(
+            ObjectProvider<I18nMessageResolver> messageResolverProvider,
+            ObjectProvider<LocaleContextResolver> localeContextResolverProvider) {
+        return new GatewayExceptionHandler(messageResolverProvider.getIfAvailable(),
+                localeContextResolverProvider.getIfAvailable());
+    }
+
+    /**
+     * WebFlux Locale 上下文解析器。
+     */
+    @Bean
+    @ConditionalOnMissingBean(LocaleContextResolver.class)
+    @ConditionalOnProperty(prefix = I18nProperties.PREFIX, name = "enabled", havingValue = "true",
+            matchIfMissing = true)
+    public LocaleContextResolver omegaLocaleContextResolver(
+            ObjectProvider<I18nProperties> propertiesProvider) {
+        return new OmegaLocaleContextResolver(
+                propertiesProvider.getIfAvailable(I18nProperties::new));
     }
 
     /**

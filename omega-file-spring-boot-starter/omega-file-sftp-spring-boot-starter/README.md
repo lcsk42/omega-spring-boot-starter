@@ -131,11 +131,11 @@ public class ManualSftpExample {
 
 ## 实现细节与注意事项
 
-- **连接管理**：`getFtpClient()` 在 `channelSftp` 已连接时直接复用，否则使用 `JSch.getSession(username, hostname, port)` 登录，设置密码、`StrictHostKeyChecking=no` 与会话超时 `60_000` 毫秒，再打开 `sftp` 通道。连接失败时断开已创建的通道与会话，抛出 `ServiceException("Connection to FTP server failed: user@host:port", cause, SERVICE_ERROR)`。
-- **上传**：生成 key 后按最后一个 `/` 拆出目录与文件名，调用 `createDirectoryAndChangeToIt(bucketName + "/" + 目录)` 逐级检查目录存在性（`lstat`）并按需 `mkdir`、`cd`，最后 `channelSftp.put(inputStream, filename)`。目录遍历按 `/` 分段并跳过空段；失败时抛出 `ServiceException("Failed to upload file: bucket/key")`。
-- **删除**：若 key 不以 `bucketName` 开头，先 `cd(bucketName)`；随后执行 `channelSftp.rm(key)`；失败抛出 `ServiceException`（文件不存在也会失败）。
-- **重命名**：使用 `StringUtils.replace(oldKey, FilenameUtils.getName(oldKey), newFileName)` 将旧路径中的文件名替换为 `newFileName` 得到同目录下的新路径，再执行 `channelSftp.rename(oldKey, newPath)`；不重新生成日期目录和 UUID 前缀，方法返回 `void`。失败抛出 `ServiceException`。
-- **下载**：若 key 不以 `bucketName` 开头，先 `cd(bucketName)`，再返回 `channelSftp.get(key)` 得到的 `InputStream`；失败抛出 `ServiceException`。
+- **连接管理**：`getFtpClient()` 在 `channelSftp` 已连接时直接复用，否则使用 `JSch.getSession(username, hostname, port)` 登录，设置密码、`StrictHostKeyChecking=no` 与会话超时 `60_000` 毫秒，再打开 `sftp` 通道。连接失败时断开已创建的通道与会话，抛出携带 `error.file.connection-failed` 与 `FileErrorCode.SFTP_OPERATION_FAILED` 的 `ServiceException`。
+- **上传**：生成 key 后按最后一个 `/` 拆出目录与文件名，调用 `createDirectoryAndChangeToIt(bucketName + "/" + 目录)` 逐级检查目录存在性（`lstat`）并按需 `mkdir`、`cd`，最后 `channelSftp.put(inputStream, filename)`。目录遍历按 `/` 分段并跳过空段；失败时抛出携带 `error.file.upload-failed-detail` 的 `ServiceException`。
+- **删除**：若 key 不以 `bucketName` 开头，先 `cd(bucketName)`；随后执行 `channelSftp.rm(key)`；失败抛出携带 `error.file.delete-failed-detail` 的 `ServiceException`（文件不存在也会失败）。
+- **重命名**：使用 `StringUtils.replace(oldKey, FilenameUtils.getName(oldKey), newFileName)` 将旧路径中的文件名替换为 `newFileName` 得到同目录下的新路径，再执行 `channelSftp.rename(oldKey, newPath)`；不重新生成日期目录和 UUID 前缀，方法返回 `void`。失败抛出携带 `error.file.rename-failed-detail` 的 `ServiceException`。
+- **下载**：若 key 不以 `bucketName` 开头，先 `cd(bucketName)`，再返回 `channelSftp.get(key)` 得到的 `InputStream`；失败抛出携带 `error.file.download-failed-detail` 的 `ServiceException`。
 - **复制与批量删除**：未覆盖默认实现。`copyFile` 通过下载后重新上传生成永久 key；`deleteFiles` 逐个调用 `deleteFile`。
 - **预签名 URL**：未实现，调用 `generatePreSignedDownloadUrl` / `generatePreSignedUploadUrl` 会抛出 `UnsupportedOperationException`。
 - **并发与状态**：服务实例内部持有单个可变的 `ChannelSftp` 字段，并在每次操作时复用或重连；在多线程环境下共享同一实例时需注意连接的并发使用问题。

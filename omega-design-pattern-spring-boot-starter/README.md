@@ -17,7 +17,7 @@
 - **重复检测**：注册阶段如发现同名策略会抛出 `DesignPatternException`；选择不存在的策略同样抛出该异常。
 - **责任链模式**：`AbstractChainHandler<T>` 继承 `Ordered`，提供 `accept(T)` 与 `getHandlerName()`；`AbstractChainContext` 在 `CommandLineRunner` 启动阶段收集处理器，按 `getHandlerName()` 分组并按 `getOrder()` 排序后依次执行。
 - **构建器接口**：`Builder<T>` 定义通用的 `T build()` 构建契约。
-- **统一异常**：`DesignPatternException` 继承自 `ServiceException`，沿用 Omega 的错误处理体系。
+- **技术异常**：`DesignPatternException` 是面向策略/责任链配置错误的 `RuntimeException`，用于开发阶段排错，不参与业务错误码国际化。
 
 ## 环境要求
 

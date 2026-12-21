@@ -170,7 +170,7 @@ ExcelUtil.export(rows, "users", UserExcelVO.class, response);
 ExcelUtil.export(rows, "users", "用户", Set.of("lineNumber"), UserExcelVO.class, response);
 ```
 
-`ExcelUtil.export` 固定导出 `XLSX`，文件名格式为 `<fileName>_<yyyyMMddHHmmss>.xlsx`；支持指定 Sheet 名与排除字段集合。导出异常时会记录日志、调用 `response.reset()` 并抛出 `ServiceException("导出 Excel 出现错误")`。
+`ExcelUtil.export` 固定导出 `XLSX`，文件名格式为 `<fileName>_<yyyyMMddHHmmss>.xlsx`；支持指定 Sheet 名与排除字段集合。导出异常时会记录日志、调用 `response.reset()` 并抛出携带 `error.excel.export-failed` 消息 Key 的 `ServiceException`，由全局异常处理器按请求语言解析。
 
 ### 内置转换器
 
@@ -220,13 +220,15 @@ ExcelUtil.export(rows, "users", "用户", Set.of("lineNumber"), UserExcelVO.clas
 
 ### 错误码
 
-`ExcelErrorCode` 实现 `ErrorCode`，错误来源均为 `REMOTE`、业务域均为 `FILE`：
+`ExcelErrorCode` 实现 `ErrorCode`，错误来源均为 `REMOTE`、业务域均为 `FILE`；`getMessageKey()` 返回 `error.excel.<meaning>`：
 
-| 枚举 | 编号 | 消息 |
+| 枚举 | 编号 | 消息 Key |
 | --- | --- | --- |
-| `EXCEL_SHEET_CONFIG_INVALID` | 1 | `@ExcelResponse sheet configuration is invalid` |
-| `EXCEL_RETURN_TYPE_NOT_LIST` | 2 | `@ExcelResponse return value must be of type List` |
-| `EXCEL_EXPORT_HEADER_MISSING` | 3 | `Exported data is missing header information` |
+| `EXCEL_SHEET_CONFIG_INVALID` | 1 | `error.excel.sheet-config-invalid` |
+| `EXCEL_RETURN_TYPE_NOT_LIST` | 2 | `error.excel.return-type-not-list` |
+| `EXCEL_EXPORT_HEADER_MISSING` | 3 | `error.excel.export-header-missing` |
+
+模块内置 `i18n/omega/excel/messages.properties` 与 `messages_zh_CN.properties` 消息包，除上述 Key 外还包含 `error.excel.export-failed`；配合 `omega-i18n-spring-boot-starter` 与 Web/Gateway 全局异常处理器可按请求 `Accept-Language` 返回中文或英文消息。
 
 ## 扩展与自定义
 

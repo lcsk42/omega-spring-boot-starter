@@ -12,9 +12,9 @@ BOM 中所有受管依赖的版本均为 `${revision}`，当前为 `1.0.0`。版
 
 ## 模块组成
 
-BOM 管理以下 33 个 Omega Starter 构件：
+BOM 管理以下 34 个 Omega Starter 构件：
 
-- **基础**：`omega-core-spring-boot-starter`、`omega-convention-spring-boot-starter`、`omega-design-pattern-spring-boot-starter`、`omega-common-spring-boot-starter`
+- **基础**：`omega-core-spring-boot-starter`、`omega-convention-spring-boot-starter`、`omega-i18n-spring-boot-starter`、`omega-design-pattern-spring-boot-starter`、`omega-common-spring-boot-starter`
 - **JSON**：`omega-json-core-spring-boot-starter`、`omega-json-jackson-spring-boot-starter`
 - **缓存**：`omega-cache-core-spring-boot-starter`、`omega-cache-redisson-spring-boot-starter`
 - **文档与 Web**：`omega-api-doc-spring-boot-starter`、`omega-web-spring-boot-starter`
@@ -93,4 +93,5 @@ Omega 内部构建时，`omega-dependencies` 已通过 `scope=import` 导入本 
 - [omega-dependencies](../omega-dependencies/README.md)
 - [omega-core-spring-boot-starter](../omega-core-spring-boot-starter/README.md)
 - [omega-convention-spring-boot-starter](../omega-convention-spring-boot-starter/README.md)
+- [omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.md)
 - [omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.md)

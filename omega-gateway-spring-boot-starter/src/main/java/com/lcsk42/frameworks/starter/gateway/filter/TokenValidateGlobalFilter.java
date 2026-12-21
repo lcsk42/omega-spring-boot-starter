@@ -4,11 +4,13 @@ import com.lcsk42.frameworks.starter.common.util.JwtUtil;
 import com.lcsk42.frameworks.starter.core.constant.OrderedConstant;
 import com.lcsk42.frameworks.starter.gateway.config.GatewayConfiguration;
 import com.lcsk42.frameworks.starter.gateway.util.ServerUtil;
-import lombok.RequiredArgsConstructor;
+import com.lcsk42.frameworks.starter.i18n.context.I18nContext;
+import com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.context.i18n.LocaleContext;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -17,19 +19,33 @@ import org.springframework.http.server.PathContainer;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.i18n.LocaleContextResolver;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Stream;
 
 @Order(OrderedConstant.Filter.TOKEN)
-@RequiredArgsConstructor
 public class TokenValidateGlobalFilter implements GlobalFilter {
 
     private final GatewayConfiguration configuration;
+    private final I18nMessageResolver messageResolver;
+    private final LocaleContextResolver localeContextResolver;
+
+    public TokenValidateGlobalFilter(GatewayConfiguration configuration) {
+        this(configuration, null, null);
+    }
+
+    public TokenValidateGlobalFilter(GatewayConfiguration configuration,
+            I18nMessageResolver messageResolver, LocaleContextResolver localeContextResolver) {
+        this.configuration = configuration;
+        this.messageResolver = messageResolver;
+        this.localeContextResolver = localeContextResolver;
+    }
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
@@ -51,13 +67,33 @@ public class TokenValidateGlobalFilter implements GlobalFilter {
                 .map(userInfoDTO -> chain.filter(exchange))
                 .orElseGet(() -> {
                     ServerHttpResponse response = exchange.getResponse();
+                    Locale locale = resolveLocale(exchange);
+                    response.getHeaders().set(HttpHeaders.CONTENT_LANGUAGE, locale.toLanguageTag());
+                    String message = messageResolver != null
+                            ? messageResolver.getMessage("error.gateway.unauthorized", null,
+                                    HttpStatus.UNAUTHORIZED.getReasonPhrase(), locale)
+                            : HttpStatus.UNAUTHORIZED.getReasonPhrase();
                     String requestId = ServerUtil.getRequestId(request);
                     return ServerUtil.write(
                             response,
                             HttpStatus.UNAUTHORIZED,
-                            HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                            message,
                             requestId);
                 });
+    }
+
+    private Locale resolveLocale(ServerWebExchange exchange) {
+        LocaleContext localeContext = null;
+        if (localeContextResolver != null) {
+            localeContext = localeContextResolver.resolveLocaleContext(exchange);
+        }
+        if (localeContext == null) {
+            localeContext = exchange.getLocaleContext();
+        }
+        if (localeContext != null && localeContext.getLocale() != null) {
+            return localeContext.getLocale();
+        }
+        return I18nContext.getLocale();
     }
 
 

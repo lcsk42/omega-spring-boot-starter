@@ -7,6 +7,7 @@ import com.lcsk42.frameworks.starter.core.constant.HttpHeaderConstant;
 import com.lcsk42.frameworks.starter.idempotent.exception.IdempotentErrorCode;
 import com.lcsk42.frameworks.starter.idempotent.handler.AbstractIdempotentExecuteHandler;
 import com.lcsk42.frameworks.starter.idempotent.model.IdempotentParamWrapper;
+import com.lcsk42.frameworks.starter.idempotent.util.IdempotentMessageUtils;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -55,10 +56,8 @@ public class IdempotentTokenExecuteHandler extends AbstractIdempotentExecuteHand
         }
         boolean tokenDelFlag = distributedCache.delete(token);
         if (!tokenDelFlag) {
-            String errMsg = StringUtils.isNotBlank(wrapper.getIdempotent().message())
-                    ? wrapper.getIdempotent().message()
-                    : IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR.getMessage();
-            throw new ClientException(errMsg, IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR);
+            throw IdempotentMessageUtils.createException(wrapper.getIdempotent(),
+                    IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR);
         }
     }
 }

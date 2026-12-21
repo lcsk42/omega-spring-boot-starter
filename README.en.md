@@ -98,6 +98,7 @@ All module-specific configuration lives under `framework.*`; see each module's d
 | --- | --- |
 | [`omega-core-spring-boot-starter`](omega-core-spring-boot-starter/README.en.md) | Core infrastructure: Spring context holder, `Singleton`, YAML property source factory, application initialization event, and shared constants. |
 | [`omega-convention-spring-boot-starter`](omega-convention-spring-boot-starter/README.en.md) | Shared conventions: `Result<T>`, `ErrorCode`, exception hierarchy, `BaseEnum<T>`, and pagination models. |
+| [`omega-i18n-spring-boot-starter`](omega-i18n-spring-boot-starter/README.en.md) | i18n infrastructure: unified `MessageSource`, `Accept-Language` locale resolution, message-key lookup for errors, context propagation, and modular bundles. |
 | [`omega-design-pattern-spring-boot-starter`](omega-design-pattern-spring-boot-starter/README.en.md) | Design-pattern support: strategy selector and chain-of-responsibility context abstractions. |
 | [`omega-common-spring-boot-starter`](omega-common-spring-boot-starter/README.en.md) | Common utilities: Snowflake IDs, JWT, time/SpEL/IP/network helpers, thread pools, `UserContext`, MapStruct converters, and more. |
 | [`omega-test-spring-boot-starter`](omega-test-spring-boot-starter/README.en.md) | Test dependency aggregation and testing support. |
@@ -170,8 +171,16 @@ Module configuration uses the `framework.*` prefix, for example:
 - `framework.rate-limiter`
 - `framework.security.xss`
 - `framework.crypto.api-crypto`
+- `framework.i18n`
 
 Refer to each module's documentation and the `@ConfigurationProperties` classes / `default-*.yml` files for the complete list and defaults.
+
+### Internationalization (i18n)
+
+- All framework messages are resolved through `OmegaMessageSource` and `I18nMessageResolver` from `omega-i18n-spring-boot-starter`, using standard `Accept-Language` negotiation with `zh_CN` as the default locale and `zh_CN` / `en_US` supported out of the box.
+- Module messages live in `i18n/omega/<module>/messages.properties` and `messages_zh_CN.properties`, are discovered automatically, and are merged with the application's `spring.messages.basename` bundles.
+- `ErrorCode.getMessageKey()` supplies message keys; `AbstractException` carries `messageKey` and runtime arguments; `GlobalExceptionHandler` and `GatewayExceptionHandler` resolve messages at the response boundary using the request locale, while logs remain technical.
+- The Web module registers `OmegaLocaleResolver` and `I18nLocaleFilter` and sets `Content-Language`; Gateway uses a WebFlux `LocaleContextResolver`; async work propagates locale via `I18nContext` and `I18nTaskDecorator`.
 
 ### Shared Models and Error Handling
 

@@ -19,9 +19,9 @@ class JsonCoreTest {
     }
 
     @Test
-    void jsonExceptionCarriesMessage() {
+    void jsonExceptionCarriesTechnicalMessage() {
         JSONException exception = new JSONException("bad json");
-        assertThat(exception.getErrorMessage()).isEqualTo("bad json");
-        assertThat(exception.getErrorCode()).isNotBlank();
+        assertThat(exception).isInstanceOf(RuntimeException.class);
+        assertThat(exception.getMessage()).isEqualTo("bad json");
     }
 }

@@ -12,7 +12,7 @@
 
 ## 功能特性
 
-- `@RateLimiter` 支持 `type`、`name`、`key`（SpEL）、`rate`、`interval`、`unit`、`message`。
+- `@RateLimiter` 支持 `type`、`name`、`key`（SpEL）、`rate`、`interval`、`unit`、`messageKey`。
 - 支持三种限流类型：`GLOBAL`（全局限流）、`IP`（按客户端 IP 限流）、`CLUSTER`（按 Redisson 客户端实例限流）。
 - 支持 `@RateLimiters` 在一个方法上组合多个 `@RateLimiter` 规则。
 - 限流 Key 支持固定名称、默认方法签名或 SpEL 表达式动态生成，并统一拼接可配置前缀。
@@ -72,7 +72,7 @@ public class ItemController {
 }
 ```
 
-以上配置表示该方法每 1 秒最多通过 10 次请求，超出后抛出 `RateLimiterException`，消息默认为“操作过于频繁，请稍后再试”。
+以上配置表示该方法每 1 秒最多通过 10 次请求，超出后抛出 `RateLimiterException`。注解 `messageKey` 为空时使用默认 Key `error.rate-limiter.too-many-requests`，指定时直接作为国际化消息 Key 从消息包解析，不再接受字面量文案。
 
 ## 使用示例
 
@@ -88,7 +88,7 @@ public class ItemController {
 | `rate` | `int` / `Integer.MAX_VALUE` | 每个时间间隔允许产生的令牌数（即速率）。使用时建议显式配置。 |
 | `interval` | `int` / `0` | 速率时间间隔，使用时建议显式配置。 |
 | `unit` | `TimeUnit` / `MILLISECONDS` | `interval` 的时间单位。 |
-| `message` | `String` / `操作过于频繁，请稍后再试` | 触发限流时异常携带的提示信息。 |
+| `messageKey` | `String` / `""` | 国际化消息 Key；为空时使用默认 Key `error.rate-limiter.too-many-requests`。 |
 
 ### 全局限流（GLOBAL，默认）
 
@@ -163,7 +163,7 @@ public Result<Long> create(@RequestHeader("User-Id") Long userId, @RequestBody O
 }
 ```
 
-- 规则按声明顺序依次校验；任意一条无法获取令牌时抛出带该条 `message` 的 `RateLimiterException`。
+- 规则按声明顺序依次校验；任意一条无法获取令牌时抛出携带该条 `messageKey`（为空时使用默认 Key）的 `RateLimiterException`。
 - 前面规则已获取的令牌不会因后续规则失败而退回。
 
 ### Key 生成与限流器更新
@@ -185,10 +185,12 @@ Redis 连接（如 `spring.data.redis.host`、`spring.data.redis.port`）由 `re
 
 | 类型 | 说明 |
 | --- | --- |
-| `RateLimiterException` | 继承 `ServiceException`；未获取到令牌时抛出，消息为 `@RateLimiter.message`。 |
-| `RateLimiterErrorCode.RATE_LIMITER_EXCEPTION` | 限流执行过程中的意外异常被包装为该错误，消息“服务器限流异常，请稍候再试”。 |
-| `RateLimiterErrorCode.RATE_LIMITER_KEY_EVAL_EXCEPTION` | SpEL Key 求值返回 `null`，消息“限流 Key 解析错误”。 |
-| `RateLimiterErrorCode.RATE_LIMITER_GET_IP_EXCEPTION` | `IP` 模式缺少请求上下文，消息“限流获取 IP 失败”。 |
+| `RateLimiterException` | 继承 `ServiceException`；未获取到令牌时抛出，消息 Key 来自 `@RateLimiter.messageKey`（为空时使用 `error.rate-limiter.too-many-requests`）。 |
+| `RateLimiterErrorCode.RATE_LIMITER_EXCEPTION` | 限流执行过程中的意外异常被包装为该错误，消息 Key `error.rate-limiter.rate-limiter-exception`。 |
+| `RateLimiterErrorCode.RATE_LIMITER_KEY_EVAL_EXCEPTION` | SpEL Key 求值返回 `null`，消息 Key `error.rate-limiter.rate-limiter-key-eval-exception`。 |
+| `RateLimiterErrorCode.RATE_LIMITER_GET_IP_EXCEPTION` | `IP` 模式缺少请求上下文，消息 Key `error.rate-limiter.rate-limiter-get-ip-exception`。 |
+
+模块内置 `i18n/omega/rate-limiter/messages.properties` 与 `messages_zh_CN.properties` 消息包提供全部中英文文案，配合 `omega-i18n-spring-boot-starter` 与 Web/Gateway 异常处理器按请求 `Accept-Language` 返回本地化消息；未启用 i18n 时异常处理器返回 messageKey。
 
 ## 扩展与自定义
 

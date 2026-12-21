@@ -15,17 +15,17 @@ public enum RateLimiterErrorCode implements ErrorCode {
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.RATE_LIMITER,
             ErrorNumber.of(1),
-            "服务器限流异常，请稍候再试"),
+            "error.rate-limiter.rate-limiter-exception"),
     RATE_LIMITER_KEY_EVAL_EXCEPTION(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.RATE_LIMITER,
             ErrorNumber.of(1),
-            "限流 Key 解析错误"),
+            "error.rate-limiter.rate-limiter-key-eval-exception"),
     RATE_LIMITER_GET_IP_EXCEPTION(
             ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.RATE_LIMITER,
             ErrorNumber.of(1),
-            "限流获取 IP 失败"),
+            "error.rate-limiter.rate-limiter-get-ip-exception"),
             ;
 
     /**
@@ -44,10 +44,7 @@ public enum RateLimiterErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

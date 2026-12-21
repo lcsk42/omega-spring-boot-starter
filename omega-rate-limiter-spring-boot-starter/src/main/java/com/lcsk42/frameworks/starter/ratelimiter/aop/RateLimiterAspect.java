@@ -2,6 +2,8 @@ package com.lcsk42.frameworks.starter.ratelimiter.aop;
 
 import com.lcsk42.frameworks.starter.common.util.ExpressionUtils;
 import com.lcsk42.frameworks.starter.common.util.net.NetworkUtil;
+import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
+import com.lcsk42.frameworks.starter.convention.model.I18nMessage;
 import com.lcsk42.frameworks.starter.core.util.CacheUtil;
 import com.lcsk42.frameworks.starter.ratelimiter.annotation.RateLimiter;
 import com.lcsk42.frameworks.starter.ratelimiter.annotation.RateLimiters;
@@ -42,6 +44,8 @@ public class RateLimiterAspect {
     private static final ConcurrentHashMap<String, RRateLimiter> RATE_LIMITER_CACHE =
             new ConcurrentHashMap<>();
 
+    public static final String DEFAULT_MESSAGE_KEY = "error.rate-limiter.too-many-requests";
+
     private final RateLimiterConfiguration configuration;
     private final RateLimiterNameGenerator nameGenerator;
     private final RedissonClient redissonClient;
@@ -71,7 +75,7 @@ public class RateLimiterAspect {
     public Object aroundRateLimiter(ProceedingJoinPoint joinPoint, RateLimiter rateLimiter)
             throws Throwable {
         if (isRateLimited(joinPoint, rateLimiter)) {
-            throw new RateLimiterException(rateLimiter.message());
+            throw createRateLimiterException(rateLimiter);
         }
         return joinPoint.proceed();
     }
@@ -89,10 +93,19 @@ public class RateLimiterAspect {
             throws Throwable {
         for (RateLimiter rateLimiter : rateLimiters.value()) {
             if (isRateLimited(joinPoint, rateLimiter)) {
-                throw new RateLimiterException(rateLimiter.message());
+                throw createRateLimiterException(rateLimiter);
             }
         }
         return joinPoint.proceed();
+    }
+
+    private RateLimiterException createRateLimiterException(RateLimiter rateLimiter) {
+        String messageKey = rateLimiter.messageKey();
+        if (StringUtils.isBlank(messageKey)) {
+            messageKey = DEFAULT_MESSAGE_KEY;
+        }
+        return RateLimiterException.of(I18nMessage.of(messageKey.trim()),
+                BaseErrorCode.SERVICE_ERROR);
     }
 
     /**

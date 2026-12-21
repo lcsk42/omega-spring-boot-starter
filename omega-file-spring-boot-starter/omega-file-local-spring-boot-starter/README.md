@@ -127,10 +127,11 @@ public class ManualLocalExample {
 ## 实现细节与注意事项
 
 - **路径解析**：`resolveFile` 会把 `bucketName` 和 key 中的反斜杠转为 `/`，并去掉 `bucketName` 末尾多余斜杠。若 key 本身等于 `bucketName` 或以 `bucketName/` 开头，则直接按 key 使用，否则使用 `new File(bucketName, key)` 拼接。
-- **上传**：输入流会被 `try-with-resources` 关闭；上传失败（如 IO 异常）抛出 `ServiceException("File upload failed: " + key)`，错误码为 `BaseErrorCode.SERVICE_ERROR`。
-- **下载**：文件不存在时抛出 `ServiceException("File not found: " + key)`；返回的 `FileInputStream` 由调用方负责关闭。
-- **删除**：文件不存在时静默返回；存在但删除失败时抛出 `ServiceException("File deletion failed: " + key)`。
-- **重命名**：使用 `buildKey(newFileName, false)` 生成新的永久 key（位于当前日期目录下），旧文件不存在时静默返回，底层 `renameTo` 失败时抛出 `ServiceException`。由于方法返回 `void`，调用方无法直接获得新 key。
+- **上传**：输入流会被 `try-with-resources` 关闭；上传失败（如 IO 异常）抛出携带 `error.file.upload-failed-detail` 与 `FileErrorCode.FILE_UPLOAD_FAILED` 的 `ServiceException`。
+- **下载**：文件不存在时抛出携带 `error.file.not-found-detail` 与 `FileErrorCode.FILE_NOT_FOUND` 的 `ServiceException`；返回的 `FileInputStream` 由调用方负责关闭。
+- **删除**：文件不存在时静默返回；存在但删除失败时抛出携带 `error.file.delete-failed-detail` 与 `FileErrorCode.FILE_DELETE_FAILED` 的 `ServiceException`。
+- **重命名**：使用 `buildKey(newFileName, false)` 生成新的永久 key（位于当前日期目录下），旧文件不存在时静默返回，底层 `renameTo` 失败时抛出携带 `error.file.rename-failed-detail` 的 `ServiceException`。由于方法返回 `void`，调用方无法直接获得新 key。
+- **国际化**：错误消息来自 `omega-file-core-spring-boot-starter` 的 `i18n/omega/file/messages*.properties`，由 `omega-i18n-spring-boot-starter` 按请求 Locale 解析。
 - **复制**：沿用 `FileService` 默认实现，即下载旧文件后重新上传为永久文件；批量删除默认逐个调用 `deleteFile`。
 - **临时文件**：仅写入 `tmp/` 子目录，不提供过期清理机制。
 - **预签名 URL**：未覆盖相关方法，调用 `generatePreSignedDownloadUrl` 或 `generatePreSignedUploadUrl` 会抛出 `UnsupportedOperationException`。

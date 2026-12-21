@@ -1,11 +1,12 @@
 package com.lcsk42.frameworks.starter.idempotent.impl.spel;
 
-import com.lcsk42.frameworks.starter.convention.exception.ClientException;
+import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.idempotent.annotation.Idempotent;
 import com.lcsk42.frameworks.starter.idempotent.aop.IdempotentAspect;
 import com.lcsk42.frameworks.starter.idempotent.handler.AbstractIdempotentExecuteHandler;
 import com.lcsk42.frameworks.starter.idempotent.model.IdempotentContext;
 import com.lcsk42.frameworks.starter.idempotent.model.IdempotentParamWrapper;
+import com.lcsk42.frameworks.starter.idempotent.util.IdempotentMessageUtils;
 import com.lcsk42.frameworks.starter.idempotent.util.KeyUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -37,7 +38,8 @@ public class IdempotentSpELByRestAPIExecuteHandler extends AbstractIdempotentExe
         String uniqueKey = wrapper.getLockKey();
         RLock lock = redissonClient.getLock(uniqueKey);
         if (!lock.tryLock()) {
-            throw new ClientException(wrapper.getIdempotent().message());
+            throw IdempotentMessageUtils.createException(wrapper.getIdempotent(),
+                    BaseErrorCode.CLIENT_ERROR);
         }
         IdempotentContext.put(LOCK, lock);
     }

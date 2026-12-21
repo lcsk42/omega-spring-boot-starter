@@ -50,7 +50,7 @@ public class FeignResultDecoder implements Decoder {
                         objectMapper.constructType(resolvedType));
             } else {
                 // 否则，抛出自定义异常以表示失败
-                throw new ServiceException(result.getMessage(), BaseErrorCode.SERVICE_FEIGN_ERROR);
+                throw new ServiceException(BaseErrorCode.SERVICE_FEIGN_ERROR);
             }
         }
 

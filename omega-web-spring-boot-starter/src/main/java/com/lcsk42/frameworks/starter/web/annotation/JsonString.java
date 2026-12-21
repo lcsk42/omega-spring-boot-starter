@@ -35,7 +35,7 @@ public @interface JsonString {
      *
      * @return 提示消息
      */
-    String message() default "必须为有效的 JSON 格式";
+    String message() default "{validation.json.invalid}";
 
     /**
      * 分组

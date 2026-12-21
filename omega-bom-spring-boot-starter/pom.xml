@@ -33,6 +33,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 国际化 -->
+            <dependency>
+                <groupId>com.lcsk42</groupId>
+                <artifactId>omega-i18n-spring-boot-starter</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 设计模式 -->
             <dependency>
                 <groupId>com.lcsk42</groupId>

@@ -30,7 +30,7 @@ class ErrorCodeTest {
 
         ClientException exception = BaseErrorCode.CLIENT_ERROR.toClientException();
         assertThat(exception.getErrorCode()).isEqualTo("CLIENT-COMMON-001");
-        assertThat(exception.getErrorMessage()).isEqualTo(BaseErrorCode.CLIENT_ERROR.getMessage());
+        assertThat(exception.getMessageKey()).isEqualTo("error.common.client-error");
         assertThat(exception.getErrorSourceEnum()).isEqualTo(ErrorSourceEnum.CLIENT);
     }
 

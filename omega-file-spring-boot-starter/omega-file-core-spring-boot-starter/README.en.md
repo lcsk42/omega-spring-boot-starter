@@ -171,7 +171,18 @@ A blank `fileName` throws `IllegalArgumentException`. Temporary files are distin
 | `URL generatePreSignedDownloadUrl(String key, String bucketName, Duration duration)` | Throws `UnsupportedOperationException` by default; overridden by providers |
 | `URL generatePreSignedUploadUrl(String key, String bucketName, Duration duration)` | Throws `UnsupportedOperationException` by default; overridden by providers |
 
-All overloads that refer to the "default bucket" use `getUploadProperties().getBucketName()`. The default `copyFile` reads the source via `downloadFile`, closes the stream in try-with-resources, and wraps an `IOException` in a `ServiceException` with `BaseErrorCode.SERVICE_ERROR`.
+All overloads that refer to the "default bucket" use `getUploadProperties().getBucketName()`. The default `copyFile` reads the source via `downloadFile`, closes the stream in try-with-resources, and wraps an `IOException` in a `ServiceException` carrying the `error.file.copy-failed-detail` message key and `FileErrorCode.FILE_COPY_FAILED`.
+
+### Internationalization (i18n)
+
+This module ships file-domain message bundles:
+
+```text
+i18n/omega/file/messages.properties
+i18n/omega/file/messages_zh_CN.properties
+```
+
+They provide keys such as `error.file.upload-failed-detail`, `error.file.not-found-detail`, and `error.file.copy-failed-detail`. Exceptions carry `messageKey` and `messageArgs`; `omega-i18n-spring-boot-starter` and the Web/Gateway exception handlers resolve them using `Accept-Language`. When i18n is disabled, the exception handler returns the message key.
 
 ## Configuration Reference
 

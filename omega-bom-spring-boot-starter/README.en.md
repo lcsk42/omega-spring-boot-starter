@@ -12,9 +12,9 @@ Every managed dependency uses `${revision}` as its version, currently `1.0.0`. T
 
 ## Modules
 
-The BOM manages the following 33 Omega starter artifacts:
+The BOM manages the following 34 Omega starter artifacts:
 
-- **Foundation**: `omega-core-spring-boot-starter`, `omega-convention-spring-boot-starter`, `omega-design-pattern-spring-boot-starter`, `omega-common-spring-boot-starter`
+- **Foundation**: `omega-core-spring-boot-starter`, `omega-convention-spring-boot-starter`, `omega-i18n-spring-boot-starter`, `omega-design-pattern-spring-boot-starter`, `omega-common-spring-boot-starter`
 - **JSON**: `omega-json-core-spring-boot-starter`, `omega-json-jackson-spring-boot-starter`
 - **Cache**: `omega-cache-core-spring-boot-starter`, `omega-cache-redisson-spring-boot-starter`
 - **API docs and Web**: `omega-api-doc-spring-boot-starter`, `omega-web-spring-boot-starter`
@@ -93,4 +93,5 @@ This module is a pure BOM with no auto-configuration or configuration properties
 - [omega-dependencies](../omega-dependencies/README.en.md)
 - [omega-core-spring-boot-starter](../omega-core-spring-boot-starter/README.en.md)
 - [omega-convention-spring-boot-starter](../omega-convention-spring-boot-starter/README.en.md)
+- [omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.en.md)
 - [omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.en.md)

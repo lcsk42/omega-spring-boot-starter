@@ -6,7 +6,7 @@
 
 ## 简介
 
-`omega-gateway-spring-boot-starter` 面向 Spring Cloud Gateway 响应式网关应用，基于 Java 21、Spring Boot 3.3.x、Spring Cloud 2023.0.x 与 Spring Cloud Alibaba 构建。模块通过 `GatewayAutoConfiguration` 自动注册 `RequestIdFilter`、`TokenValidateGlobalFilter`、`GatewayExceptionHandler` 以及辅助端点 `DevToolsController`，并传递引入 Gateway、LoadBalancer、Nacos Discovery、Actuator、Caffeine、Knife4j Gateway、`omega-core`、`omega-common` 与 `omega-json-jackson`。
+`omega-gateway-spring-boot-starter` 面向 Spring Cloud Gateway 响应式网关应用，基于 Java 21、Spring Boot 3.3.x、Spring Cloud 2023.0.x 与 Spring Cloud Alibaba 构建。模块通过 `GatewayAutoConfiguration` 自动注册 `RequestIdFilter`、`TokenValidateGlobalFilter`、`GatewayExceptionHandler` 以及辅助端点 `DevToolsController`，并传递引入 Gateway、LoadBalancer、Nacos Discovery、Actuator、Caffeine、Knife4j Gateway、`omega-core`、`omega-common`、`omega-i18n` 与 `omega-json-jackson`。
 
 自动配置类登记在 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 中，并以 `@AutoConfigureBefore(ErrorWebFluxAutoConfiguration.class)` 优先于 Spring Boot 默认的 WebFlux 错误处理配置。引入依赖后自动生效，无需手动开启。注意本模块基于 WebFlux，应与 Servlet Web 模块（如 `omega-web-spring-boot-starter`）分别用于不同应用。
 
@@ -14,7 +14,8 @@
 
 - **Request-Id 过滤器**：`RequestIdFilter`（`@Order(0)`）为缺少 `Request-Id` 请求头的请求生成 UUID 并写回请求头，供下游服务与异常响应使用。
 - **Token 校验过滤器**：`TokenValidateGlobalFilter`（最高优先级）基于 `JwtUtil.parseToken` 校验 `Authorization: Bearer <JWT>`，支持全局开关与按方法/路径配置的白名单，并内置放行文档路径。
-- **统一异常处理**：`GatewayExceptionHandler` 将 `NotFoundException`、`ResponseStatusException` 与未知异常转换为统一 `Result` JSON 响应，状态码分别为 404、原异常状态码与 500。
+- **统一异常处理**：`GatewayExceptionHandler` 将 `NotFoundException`、`ResponseStatusException` 与未知异常转换为统一 `Result` JSON 响应，状态码分别为 404、原异常状态码与 500，并按请求 `Accept-Language` 返回本地化消息。
+- **国际化支持**：自动注册 `OmegaLocaleContextResolver`（`LocaleContextResolver`），Token 校验失败与异常响应均通过 `I18nMessageResolver` 解析多语言消息，并返回 `Content-Language` 响应头。
 - **默认网关配置**：内置 `default-gateway.yml`，包含默认端口 `18080`、根路径 `/` 重定向到 `/doc.html`、开启服务发现路由定位器、缓存默认配置与 Actuator 基础配置。
 - **开发工具兼容**：`DevToolsController` 响应 Chrome DevTools 对 `/.well-known/appspecific/com.chrome.devtools.json` 的探测请求，返回 `{}`。
 - **文档聚合依赖**：引入 `knife4j-gateway-spring-boot-starter`，便于按需启用网关层 API 文档聚合。
@@ -84,7 +85,7 @@ framework:
    - `method` 为空时匹配任意 HTTP 方法，否则忽略大小写比较方法名。
    - `path` 使用 Spring `PathPattern` 语法匹配，即 `/info`、`/info/`、`/info/**` 等。
 4. 读取请求头 `Authorization`，要求其以 `Bearer ` 开头且可通过 `JwtUtil.parseToken(token, tokenSecret)` 校验（签名正确、未过期、密钥非空）。校验通过则放行。
-5. 校验失败或缺失 Token 时返回 HTTP 401，响应体为 JSON `Result`：`code` 为 `HttpStatus.UNAUTHORIZED.toString()`（即 `401 UNAUTHORIZED`），`message` 为 `Unauthorized`，`requestId` 取自请求头或重新生成。
+5. 校验失败或缺失 Token 时返回 HTTP 401，响应体为 JSON `Result`：`code` 为 `HttpStatus.UNAUTHORIZED.toString()`（即 `401 UNAUTHORIZED`），`message` 由 `error.gateway.unauthorized` 按请求 Locale 解析（默认回退 `Unauthorized`），`requestId` 取自请求头或重新生成，并设置 `Content-Language`。
 
 说明：
 
@@ -112,11 +113,20 @@ String jwt = JwtUtil.generateToken(
 
 | 异常类型 | HTTP 状态码 | 响应消息（`Result.message`） |
 | --- | --- | --- |
-| `NotFoundException` | 404 | `Not Found` |
-| `ResponseStatusException` | 异常自带状态码 | 异常 `reason`，为空时为 `Unknown error` |
-| 其它 `Throwable` | 500 | `Internal Server Error` |
+| `NotFoundException` | 404 | 解析 `error.gateway.not-found`，默认回退 `Not Found` |
+| `ResponseStatusException` | 异常自带状态码 | 保留非空异常 `reason`；为空时按状态码解析对应 `error.gateway.*` Key（400/401/403/404/405/429/500/503 等） |
+| 其它 `Throwable` | 500 | 解析 `error.gateway.internal-error`，默认回退 `Internal Server Error`，不暴露内部异常消息 |
 
-响应 `Content-Type` 固定为 `application/json`，响应体通过 `ServerUtil.write` 写出为 `Result.fail(statusCode.toString(), message).withRequestId(requestId)`；`requestId` 优先取请求头 `Request-Id`，缺失时生成新的 UUID。
+响应 `Content-Type` 固定为 `application/json`，写入 `Content-Language` 响应头，响应体通过 `ServerUtil.write` 写出为 `Result.fail(statusCode.toString(), message).withRequestId(requestId)`；`requestId` 优先取请求头 `Request-Id`，缺失时生成新的 UUID。
+
+### 国际化（i18n）
+
+本模块传递依赖 `omega-i18n-spring-boot-starter`：
+
+- 自动注册 `LocaleContextResolver` Bean `omegaLocaleContextResolver`（类型 `OmegaLocaleContextResolver`），基于 `Accept-Language` 解析 Locale 并支持在 `ServerWebExchange` 属性中覆盖。
+- `GatewayExceptionHandler` 与 `TokenValidateGlobalFilter` 从 `ServerWebExchange` / `LocaleContextResolver` 获取 Locale，通过 `I18nMessageResolver` 解析 `error.gateway.*` 消息，不依赖 ThreadLocal。
+- WebFlux 响应同样设置 `Content-Language`，默认 Locale 与支持语言由 `framework.i18n.*` 配置控制，详见 [国际化模块文档](../omega-i18n-spring-boot-starter/README.md)。
+- 网关转发时保持 `Accept-Language` 请求头透传，下游服务可按相同语言返回响应。
 
 ### 默认 YAML 行为
 
@@ -161,6 +171,7 @@ String jwt = JwtUtil.generateToken(
 - 可通过覆盖 `spring.cloud.gateway.routes` 定义业务路由；服务发现路由定位器与 Nacos Discovery 配置遵循 Spring Cloud Gateway / Nacos 原生配置方式。
 - Knife4j Gateway 聚合：模块引入了 `knife4j-gateway-spring-boot-starter`，其聚合开关默认关闭且本模块默认 YAML 未设置 `knife4j.gateway.*`，需要时按 Knife4j Gateway 配置项自行开启。
 - 如需调整错误响应格式，可替换 `GatewayExceptionHandler` 或直接复用 `ServerUtil.write` 输出统一的 `Result` 结构。
+- 如需自定义 Locale 解析逻辑，声明自定义 `LocaleContextResolver` Bean 即可覆盖默认的 `omegaLocaleContextResolver`。
 
 ## 相关文档
 
@@ -168,3 +179,4 @@ String jwt = JwtUtil.generateToken(
 - [Web 模块 omega-web-spring-boot-starter](../omega-web-spring-boot-starter/README.md)
 - [API 文档模块 omega-api-doc-spring-boot-starter](../omega-api-doc-spring-boot-starter/README.md)
 - [通用工具模块 omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.md)
+- [国际化模块 omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.md)

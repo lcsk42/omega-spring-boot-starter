@@ -19,6 +19,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -53,7 +54,7 @@ class IdempotentParamExecuteHandlerTest {
 
     private Idempotent annotation() {
         Idempotent idempotent = mock(Idempotent.class);
-        when(idempotent.message()).thenReturn("重复请求");
+        when(idempotent.messageKey()).thenReturn("idempotent.custom");
         return idempotent;
     }
 
@@ -102,6 +103,11 @@ class IdempotentParamExecuteHandlerTest {
 
         assertThatThrownBy(() -> handler.execute(joinPoint(), annotation()))
                 .isInstanceOf(ClientException.class)
-                .hasMessage("重复请求");
+                .satisfies(ex -> {
+                    ClientException clientException = (ClientException) ex;
+                    assertThat(clientException.getMessageKey()).isEqualTo("idempotent.custom");
+                    assertThat(clientException.getErrorCode())
+                            .isEqualTo("CLIENT-COMMON-001");
+                });
     }
 }

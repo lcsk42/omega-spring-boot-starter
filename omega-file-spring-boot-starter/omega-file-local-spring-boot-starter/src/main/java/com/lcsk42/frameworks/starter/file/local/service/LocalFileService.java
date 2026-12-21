@@ -1,6 +1,6 @@
 package com.lcsk42.frameworks.starter.file.local.service;
 
-import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
+import com.lcsk42.frameworks.starter.convention.errorcode.FileErrorCode;
 import com.lcsk42.frameworks.starter.convention.exception.ServiceException;
 import com.lcsk42.frameworks.starter.core.constant.StringConstant;
 import com.lcsk42.frameworks.starter.file.core.config.FileUploadProperties;
@@ -53,8 +53,8 @@ public class LocalFileService implements FileService {
                 out.write(bytes, 0, len);
             }
         } catch (Exception e) {
-            throw new ServiceException("File upload failed: " + key, e,
-                    BaseErrorCode.SERVICE_ERROR);
+            throw ServiceException.of("error.file.upload-failed-detail", new Object[] {key}, e,
+                    FileErrorCode.FILE_UPLOAD_FAILED);
         }
 
         return key;
@@ -66,7 +66,8 @@ public class LocalFileService implements FileService {
         if (file.exists()) {
             boolean delete = file.delete();
             if (!delete) {
-                throw new ServiceException("File deletion failed: " + key);
+                throw ServiceException.of("error.file.delete-failed-detail", new Object[] {key},
+                        FileErrorCode.FILE_DELETE_FAILED);
             }
         }
     }
@@ -81,7 +82,8 @@ public class LocalFileService implements FileService {
         ensureParentDirectory(target);
         boolean rename = file.renameTo(target);
         if (!rename) {
-            throw new ServiceException("File renaming failed: " + oldKey);
+            throw ServiceException.of("error.file.rename-failed-detail", new Object[] {oldKey},
+                    FileErrorCode.FILE_MOVE_FAILED);
         }
     }
 
@@ -89,13 +91,14 @@ public class LocalFileService implements FileService {
     public InputStream downloadFile(String key, String bucketName) {
         File file = resolveFile(bucketName, key);
         if (!file.exists()) {
-            throw new ServiceException("File not found: " + key);
+            throw ServiceException.of("error.file.not-found-detail", new Object[] {key},
+                    FileErrorCode.FILE_NOT_FOUND);
         }
         try {
             return new FileInputStream(file);
         } catch (FileNotFoundException e) {
-            throw new ServiceException("File not found: " + key, e,
-                    BaseErrorCode.SERVICE_ERROR);
+            throw ServiceException.of("error.file.not-found-detail", new Object[] {key}, e,
+                    FileErrorCode.FILE_NOT_FOUND);
         }
     }
 
@@ -121,7 +124,8 @@ public class LocalFileService implements FileService {
             return;
         }
         if (!parent.mkdirs() && !parent.exists()) {
-            throw new ServiceException("Failed to create directory: " + parent.getPath());
+            throw ServiceException.of("error.file.create-directory-failed",
+                    new Object[] {parent.getPath()}, FileErrorCode.FILE_IO_EXCEPTION);
         }
     }
 }

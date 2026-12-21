@@ -5,6 +5,8 @@ import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.convention.exception.AbstractException;
 import com.lcsk42.frameworks.starter.convention.model.response.Result;
 import com.lcsk42.frameworks.starter.core.constant.HttpHeaderConstant;
+import com.lcsk42.frameworks.starter.i18n.context.I18nContext;
+import com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -31,6 +34,16 @@ public class GlobalExceptionHandler {
      */
     private static final String ERROR_LOG_TEMPLATE = "[{}] {} [ex] {}";
 
+    private final I18nMessageResolver messageResolver;
+
+    public GlobalExceptionHandler() {
+        this(null);
+    }
+
+    public GlobalExceptionHandler(I18nMessageResolver messageResolver) {
+        this.messageResolver = messageResolver;
+    }
+
     /**
      * 处理参数校验异常（如来自 @Valid 注解的异常）。 用于捕获客户端传递无效方法参数相关的错误。
      */
@@ -40,6 +53,9 @@ public class GlobalExceptionHandler {
             MethodArgumentNotValidException ex) {
         // 提取校验错误信息并组装
         BindingResult bindingResult = ex.getBindingResult();
+        Locale locale = currentLocale();
+        String fieldDefaultMessage =
+                resolveMessage("error.common.field-validation-failed", locale);
 
         Map<String, List<String>> fieldValidationFailed = bindingResult.getFieldErrors()
                 .stream()
@@ -47,7 +63,7 @@ public class GlobalExceptionHandler {
                         Collectors.groupingBy(FieldError::getField,
                                 Collectors.mapping(
                                         fe -> ObjectUtils.defaultIfNull(fe.getDefaultMessage(),
-                                                "Field validation failed"),
+                                                fieldDefaultMessage),
                                         Collectors.toList())));
 
         // 记录错误详情
@@ -55,9 +71,10 @@ public class GlobalExceptionHandler {
             log.error(ERROR_LOG_TEMPLATE, request.getMethod(), getUrl(request),
                     fieldValidationFailed);
         }
+        String message = resolveMessage("error.common.validation.failed", locale);
         // 返回包含错误码和消息的失败响应
         return Result
-                .fail(BaseErrorCode.CLIENT_ERROR.getCode(), "Valid Exception",
+                .fail(BaseErrorCode.CLIENT_ERROR.getCode(), message,
                         fieldValidationFailed)
                 .withRequestId(getRequestId(request));
     }
@@ -73,16 +90,17 @@ public class GlobalExceptionHandler {
         if (ex.getCause() != null) {
             log.error(ERROR_LOG_TEMPLATE, request.getMethod(), request.getRequestURL().toString(),
                     ex, ex.getCause());
-            return ResponseEntity.status(status)
-                    .body(Result.fail(ex).withRequestId(getRequestId(request)));
-        }
-        // 记录不包含原因的异常详情
-        if (log.isErrorEnabled()) {
+        } else if (log.isErrorEnabled()) {
+            // 记录不包含原因的异常详情
             log.error(ERROR_LOG_TEMPLATE, request.getMethod(), request.getRequestURL().toString(),
                     ex.toString());
         }
+        String localizedMessage = resolveMessage(ex, currentLocale());
+        String errorCode = ObjectUtils.defaultIfNull(ex.getErrorCode(),
+                BaseErrorCode.SERVICE_ERROR.getCode());
         return ResponseEntity.status(status)
-                .body(Result.fail(ex).withRequestId(getRequestId(request)));
+                .body(Result.fail(errorCode, localizedMessage)
+                        .withRequestId(getRequestId(request)));
     }
 
     private HttpStatus resolveStatus(AbstractException ex) {
@@ -109,7 +127,29 @@ public class GlobalExceptionHandler {
                     throwable.toString(),
                     throwable);
         }
-        return Result.fail(throwable.getMessage()).withRequestId(getRequestId(request));
+        String message = messageResolver != null
+                ? messageResolver.resolveUnexpectedError(throwable, currentLocale())
+                : com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver.DEFAULT_INTERNAL_ERROR_KEY;
+        return Result.fail(BaseErrorCode.SERVICE_ERROR.getCode(), message)
+                .withRequestId(getRequestId(request));
+    }
+
+    private String resolveMessage(AbstractException ex, Locale locale) {
+        if (messageResolver != null) {
+            return messageResolver.resolve(ex, locale);
+        }
+        return ObjectUtils.defaultIfNull(ex.getMessageKey(), "");
+    }
+
+    private String resolveMessage(String key, Locale locale) {
+        if (messageResolver != null) {
+            return messageResolver.getMessage(key, null, locale);
+        }
+        return key;
+    }
+
+    private Locale currentLocale() {
+        return I18nContext.getLocale();
     }
 
     /**

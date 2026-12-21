@@ -15,17 +15,17 @@ public enum ExcelErrorCode implements ErrorCode {
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(1),
-            "@ExcelResponse sheet configuration is invalid"),
+            "error.excel.sheet-config-invalid"),
     EXCEL_RETURN_TYPE_NOT_LIST(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(2),
-            "@ExcelResponse return value must be of type List"),
+            "error.excel.return-type-not-list"),
     EXCEL_EXPORT_HEADER_MISSING(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(3),
-            "Exported data is missing header information"),
+            "error.excel.export-header-missing"),
 
     ;
 
@@ -45,10 +45,8 @@ public enum ExcelErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
+
 }

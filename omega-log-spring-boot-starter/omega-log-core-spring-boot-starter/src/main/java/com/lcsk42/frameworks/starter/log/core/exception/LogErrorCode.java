@@ -15,17 +15,17 @@ public enum LogErrorCode implements ErrorCode {
     MISSING_REQUEST(ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.LOG,
             ErrorNumber.of(401),
-            "Required request object is missing"),
+            "error.log.missing-request"),
 
     READ_REQUEST_BODY_FAILED(ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.LOG,
             ErrorNumber.of(402),
-            "Read request body failed"),
+            "error.log.read-request-body-failed"),
 
     MISSING_RESPONSE(ErrorSourceEnum.SERVICE,
             BusinessDomainEnum.LOG,
             ErrorNumber.of(501),
-            "Required response object is missing"),
+            "error.log.missing-response"),
             ;
 
     /**
@@ -44,10 +44,7 @@ public enum LogErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

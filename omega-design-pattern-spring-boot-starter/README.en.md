@@ -17,7 +17,7 @@ The module depends on `omega-core-spring-boot-starter` and `omega-convention-spr
 - **Duplicate detection**: registering two strategies with the same name throws `DesignPatternException`; selecting an unknown strategy throws the same exception.
 - **Chain of responsibility**: `AbstractChainHandler<T>` extends `Ordered` and provides `accept(T)` and `getHandlerName()`. During the `CommandLineRunner` startup phase, `AbstractChainContext` collects handler beans, groups them by `getHandlerName()`, sorts each group by `getOrder()`, and executes them in order.
 - **Builder interface**: `Builder<T>` defines the generic `T build()` contract.
-- **Unified exception**: `DesignPatternException` extends `ServiceException`, following the Omega error-handling model.
+- **Technical exception**: `DesignPatternException` is a `RuntimeException` for strategy/chain configuration errors, intended for development diagnostics and outside business error-code i18n.
 
 ## Requirements
 

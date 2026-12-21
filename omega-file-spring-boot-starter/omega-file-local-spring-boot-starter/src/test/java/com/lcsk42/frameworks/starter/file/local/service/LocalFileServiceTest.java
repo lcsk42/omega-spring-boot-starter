@@ -93,6 +93,11 @@ class LocalFileServiceTest {
     void reportsMissingFilesAsServiceException() {
         assertThatThrownBy(() -> service.downloadFile("missing.txt", bucket))
                 .isInstanceOf(ServiceException.class)
-                .hasMessageContaining("File not found");
+                .satisfies(ex -> {
+                    ServiceException serviceException = (ServiceException) ex;
+                    assertThat(serviceException.getMessageKey())
+                            .isEqualTo("error.file.not-found-detail");
+                    assertThat(serviceException.getMessageArgs()).containsExactly("missing.txt");
+                });
     }
 }

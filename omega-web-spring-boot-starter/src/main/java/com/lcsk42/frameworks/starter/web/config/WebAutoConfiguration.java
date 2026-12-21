@@ -2,9 +2,13 @@ package com.lcsk42.frameworks.starter.web.config;
 
 import com.alibaba.cloud.nacos.NacosDiscoveryProperties;
 import com.lcsk42.frameworks.starter.core.YamlPropertySourceFactory;
+import com.lcsk42.frameworks.starter.i18n.config.I18nProperties;
+import com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver;
 import com.lcsk42.frameworks.starter.web.GlobalExceptionHandler;
 import com.lcsk42.frameworks.starter.web.GlobalResultHandler;
+import com.lcsk42.frameworks.starter.web.filter.I18nLocaleFilter;
 import com.lcsk42.frameworks.starter.web.filter.UserTransmitFilter;
+import com.lcsk42.frameworks.starter.web.i18n.OmegaLocaleResolver;
 import com.lcsk42.frameworks.starter.web.initialize.InitializeDispatcherServletController;
 import com.lcsk42.frameworks.starter.web.initialize.InitializeDispatcherServletHandler;
 import com.lcsk42.frameworks.starter.web.initialize.PortHolder;
@@ -15,16 +19,21 @@ import jakarta.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.servlet.DispatcherServlet;
+import org.springframework.web.servlet.LocaleResolver;
 
 /**
  * Web 自动化配置类，用于设置通用的 web 相关 bean 和工具组件。
@@ -44,8 +53,36 @@ public class WebAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    public GlobalExceptionHandler globalExceptionHandler() {
-        return new GlobalExceptionHandler();
+    public GlobalExceptionHandler globalExceptionHandler(
+            ObjectProvider<I18nMessageResolver> messageResolverProvider) {
+        return new GlobalExceptionHandler(messageResolverProvider.getIfAvailable());
+    }
+
+    /**
+     * 基于 Accept-Language 的 Locale 解析器。
+     */
+    @Bean(name = DispatcherServlet.LOCALE_RESOLVER_BEAN_NAME)
+    @ConditionalOnMissingBean(name = DispatcherServlet.LOCALE_RESOLVER_BEAN_NAME)
+    @ConditionalOnProperty(prefix = I18nProperties.PREFIX, name = "enabled", havingValue = "true",
+            matchIfMissing = true)
+    public LocaleResolver localeResolver(ObjectProvider<I18nProperties> propertiesProvider) {
+        return new OmegaLocaleResolver(propertiesProvider.getIfAvailable(I18nProperties::new));
+    }
+
+    /**
+     * 请求 Locale 上下文过滤器。
+     */
+    @Bean
+    @ConditionalOnProperty(prefix = I18nProperties.PREFIX, name = "enabled", havingValue = "true",
+            matchIfMissing = true)
+    public FilterRegistrationBean<I18nLocaleFilter> i18nLocaleFilter(
+            @Qualifier(DispatcherServlet.LOCALE_RESOLVER_BEAN_NAME) LocaleResolver localeResolver) {
+        FilterRegistrationBean<I18nLocaleFilter> registration = new FilterRegistrationBean<>();
+        registration.setFilter(new I18nLocaleFilter(localeResolver));
+        registration.setName("i18nLocaleFilter");
+        registration.addUrlPatterns("/*");
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 10);
+        return registration;
     }
 
     /**

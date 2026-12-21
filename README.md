@@ -98,6 +98,7 @@ server:
 | --- | --- |
 | [`omega-core-spring-boot-starter`](omega-core-spring-boot-starter/README.md) | 核心基础设施：Spring 上下文持有、`Singleton`、YAML 属性源工厂、应用初始化事件及通用常量。 |
 | [`omega-convention-spring-boot-starter`](omega-convention-spring-boot-starter/README.md) | 工程规约：`Result<T>`、`ErrorCode`、业务异常体系、`BaseEnum<T>` 与分页模型。 |
+| [`omega-i18n-spring-boot-starter`](omega-i18n-spring-boot-starter/README.md) | 国际化基础设施：统一 `MessageSource`、`Accept-Language` Locale 解析、错误码消息 Key 解析、上下文传播与模块化消息包。 |
 | [`omega-design-pattern-spring-boot-starter`](omega-design-pattern-spring-boot-starter/README.md) | 设计模式支撑：策略选择器与责任链上下文等通用抽象。 |
 | [`omega-common-spring-boot-starter`](omega-common-spring-boot-starter/README.md) | 通用工具：雪花 ID、JWT、时间/SpEL/IP/网络工具、线程池、`UserContext`、MapStruct 转换器等。 |
 | [`omega-test-spring-boot-starter`](omega-test-spring-boot-starter/README.md) | 测试依赖聚合与测试辅助支持。 |
@@ -170,8 +171,16 @@ server:
 - `framework.rate-limiter`
 - `framework.security.xss`
 - `framework.crypto.api-crypto`
+- `framework.i18n`
 
 完整配置项及默认值以各模块文档和源码中的 `@ConfigurationProperties` / `default-*.yml` 为准。
+
+### 国际化（i18n）
+
+- 统一使用 `omega-i18n-spring-boot-starter` 提供的 `OmegaMessageSource` 与 `I18nMessageResolver`，基于标准 `Accept-Language` 协商语言，默认 Locale 为 `zh_CN`，支持 `zh_CN`、`en_US`。
+- 框架消息包按模块放置在 `i18n/omega/<module>/messages.properties` 与 `messages_zh_CN.properties` 中，自动发现并与应用的 `spring.messages.basename` 合并。
+- `ErrorCode` 通过 `getMessageKey()` 提供消息 Key，`AbstractException` 携带 `messageKey` 与运行时参数，在 `GlobalExceptionHandler` / `GatewayExceptionHandler` 响应边界按请求 Locale 解析；日志保持技术语言。
+- Web 模块注册 `OmegaLocaleResolver` 与 `I18nLocaleFilter`，响应携带 `Content-Language`；Gateway 使用 WebFlux `LocaleContextResolver`；异步场景通过 `I18nContext` 与 `I18nTaskDecorator` 传播 Locale。
 
 ### 统一模型与错误处理
 

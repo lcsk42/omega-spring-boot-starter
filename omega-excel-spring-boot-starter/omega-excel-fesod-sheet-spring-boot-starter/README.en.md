@@ -170,7 +170,7 @@ ExcelUtil.export(rows, "users", UserExcelVO.class, response);
 ExcelUtil.export(rows, "users", "Users", Set.of("lineNumber"), UserExcelVO.class, response);
 ```
 
-`ExcelUtil.export` always exports `XLSX` with a filename of `<fileName>_<yyyyMMddHHmmss>.xlsx`, and supports a sheet name and a set of excluded field names. On failure it logs the error, calls `response.reset()`, and throws `ServiceException("导出 Excel 出现错误")`.
+`ExcelUtil.export` always exports `XLSX` with a filename of `<fileName>_<yyyyMMddHHmmss>.xlsx`, and supports a sheet name and a set of excluded field names. On failure it logs the error, calls `response.reset()`, and throws a `ServiceException` carrying the `error.excel.export-failed` message key, which the global exception handler resolves for the request language.
 
 ### Built-in converters
 
@@ -220,13 +220,15 @@ This module has no custom configuration properties and requires no `application.
 
 ### Error codes
 
-`ExcelErrorCode` implements `ErrorCode`; all entries use `REMOTE` as the error source and `FILE` as the business domain:
+`ExcelErrorCode` implements `ErrorCode`; all entries use `REMOTE` as the error source and `FILE` as the business domain, and `getMessageKey()` returns `error.excel.<meaning>`:
 
-| Enum | Number | Message |
+| Enum | Number | Message key |
 | --- | --- | --- |
-| `EXCEL_SHEET_CONFIG_INVALID` | 1 | `@ExcelResponse sheet configuration is invalid` |
-| `EXCEL_RETURN_TYPE_NOT_LIST` | 2 | `@ExcelResponse return value must be of type List` |
-| `EXCEL_EXPORT_HEADER_MISSING` | 3 | `Exported data is missing header information` |
+| `EXCEL_SHEET_CONFIG_INVALID` | 1 | `error.excel.sheet-config-invalid` |
+| `EXCEL_RETURN_TYPE_NOT_LIST` | 2 | `error.excel.return-type-not-list` |
+| `EXCEL_EXPORT_HEADER_MISSING` | 3 | `error.excel.export-header-missing` |
+
+The module ships `i18n/omega/excel/messages.properties` and `messages_zh_CN.properties` (also including `error.excel.export-failed`). Together with `omega-i18n-spring-boot-starter` and the Web/Gateway exception handlers, responses are localized according to `Accept-Language`.
 
 ## Extension and Customization
 

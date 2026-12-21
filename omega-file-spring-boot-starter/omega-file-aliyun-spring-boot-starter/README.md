@@ -143,6 +143,7 @@ public class ManualOssExample {
 - **下载**：返回 `ossClient.getObject(bucketName, key).getObjectContent()`，调用方负责关闭流。
 - **预签名 URL**：下载使用 `generatePresignedUrl(bucket, key, expiration)`；上传构造 `GeneratePresignedUrlRequest(bucket, key, HttpMethod.PUT)` 并设置过期时间。过期时间基于 `LocalDateTime.now().plus(duration)` 并转换为 `ZoneId.systemDefault()` 对应的 `Date`。
 - **异常处理**：除构造参数校验外，实现未额外包装 SDK 异常，OSS SDK 抛出的运行时异常会直接向外传播。
+- **国际化**：使用本实现相关的 `FileErrorCode` 与 `omega-file-core` 提供的 `i18n/omega/file/messages*.properties` 消息包，异常可在 Web/Gateway 响应边界按请求 Locale 本地化。
 - **临时文件**：仍遵循 `tmp/` key 前缀，模块不提供过期清理。
 
 ## 相关文档

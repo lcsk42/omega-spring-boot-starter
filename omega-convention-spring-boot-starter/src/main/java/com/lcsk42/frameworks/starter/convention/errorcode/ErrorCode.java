@@ -142,18 +142,13 @@ public interface ErrorCode {
     }
 
     /**
-     * 提供错误的人类可读解释。
+     * 提供国际化消息 Key。
      * <p>
-     * 错误消息应当：
-     * <ul>
-     * <li>简洁但具有可操作性</li>
-     * <li>尽可能避免技术术语</li>
-     * <li>需要动态数据时包含占位值</li>
-     * </ul>
+     * 错误消息文案统一由 properties 消息包维护，本方法只声明稳定的消息 Key。 实现类应保证 Key 全局唯一。
      * </p>
      *
-     * @return 适合日志记录和用户显示的描述性消息
+     * @return 国际化消息 Key
      */
-    String getMessage();
+    String getMessageKey();
 
 }

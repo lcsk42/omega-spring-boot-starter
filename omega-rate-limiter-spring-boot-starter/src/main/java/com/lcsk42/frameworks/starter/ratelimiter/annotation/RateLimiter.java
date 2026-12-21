@@ -48,7 +48,10 @@ public @interface RateLimiter {
     TimeUnit unit() default TimeUnit.MILLISECONDS;
 
     /**
-     * 提示信息
+     * 国际化消息 Key。
+     * <p>
+     * 为空时使用默认 Key {@code error.rate-limiter.too-many-requests}，文案由消息包维护。
+     * </p>
      */
-    String message() default "操作过于频繁，请稍后再试";
+    String messageKey() default "";
 }

@@ -12,7 +12,7 @@
 
 ## 功能特性
 
-- `@Idempotent` 注解支持 `name`、`key`（SpEL）、`type`、`scene`、`timeout`、`unit`、`message`、`uniqueKeyPrefix`。
+- `@Idempotent` 注解支持 `name`、`key`（SpEL）、`type`、`scene`、`timeout`、`unit`、`messageKey`、`uniqueKeyPrefix`。
 - RestAPI 场景：
   - `PARAM`：按请求路径、当前用户 ID 与方法参数 MD5 生成锁 Key，使用 Redisson `RLock` 防止并发重复提交。
   - `SPEL`：按 `uniqueKeyPrefix`、`name`、SpEL Key 生成锁 Key，使用 Redisson `RLock`。
@@ -69,7 +69,7 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    @Idempotent(message = "订单正在处理，请勿重复提交")
+    @Idempotent(messageKey = "error.idempotent.repeat-operation")
     @PostMapping
     public Result<Long> create(@RequestBody OrderCreateRequest request) {
         return Result.ok(orderService.create(request));
@@ -77,7 +77,7 @@ public class OrderController {
 }
 ```
 
-同一用户、同一请求路径、同一参数 JSON 的请求在方法执行期间并发进入时，只有第一个请求能获取 Redisson 锁，其余请求抛出 `ClientException`，消息为注解的 `message`。
+同一用户、同一请求路径、同一参数 JSON 的请求在方法执行期间并发进入时，只有第一个请求能获取 Redisson 锁，其余请求抛出 `ClientException`。注解 `messageKey` 为空时默认使用 `error.idempotent.repeat-operation`；指定时直接作为国际化消息 Key 从消息包解析，不再接受字面量文案。
 
 ## 使用示例
 
@@ -93,7 +93,7 @@ public class OrderController {
 | `scene` | `IdempotentSceneEnum` / `RESTAPI` | 幂等场景：`RESTAPI`、`MQ`。 |
 | `timeout` | `long` / `60` | 超时时间，仅 `MQ` 模式用于状态键过期时间；单位由 `unit` 指定。 |
 | `unit` | `TimeUnit` / `SECONDS` | `timeout` 的时间单位。 |
-| `message` | `String` / `请勿重复操作` | 重复请求提示信息；锁获取失败时作为 `ClientException` 消息，Token 失效时优先使用该消息。 |
+| `messageKey` | `String` / `""` | 国际化消息 Key；为空时使用默认 Key `error.idempotent.repeat-operation`。 |
 | `uniqueKeyPrefix` | `String` / `""` | 幂等 Key 前缀，仅 `SPEL` 与 `MQ` 模式使用。 |
 
 ### 模式总览
@@ -115,7 +115,7 @@ public class OrderController {
 - `userId` 取 `UserContext.getUserId()`；取不到时记录 WARN 日志并使用 `0`。
 - `md5` 为 `joinPoint.getArgs()` 经 Jackson 序列化后的 MD5（无参数时为空）。
 
-锁通过 `redissonClient.getLock(lockKey).tryLock()` 获取，失败时抛出 `ClientException(注解 message)`；成功后在方法返回或抛出异常时释放。
+锁通过 `redissonClient.getLock(lockKey).tryLock()` 获取，失败时抛出携带注解 `messageKey`（为空时使用默认 Key `error.idempotent.repeat-operation`）的 `ClientException`；成功后在方法返回或抛出异常时释放。
 
 ### RESTAPI + SPEL
 
@@ -125,7 +125,7 @@ public class OrderController {
         name = "order-create",
         key = "#request.orderNo",
         uniqueKeyPrefix = "idem",
-        message = "订单正在处理，请勿重复提交")
+        messageKey = "error.idempotent.repeat-operation")
 @PostMapping
 public Result<Long> create(@RequestBody OrderCreateRequest request) {
     return Result.ok(orderService.create(request));
@@ -144,7 +144,8 @@ public Result<Long> create(@RequestBody OrderCreateRequest request) {
 3. 在目标方法上标注：
 
 ```java
-@Idempotent(type = IdempotentTypeEnum.TOKEN, message = "请勿重复提交")
+@Idempotent(type = IdempotentTypeEnum.TOKEN,
+        messageKey = "error.idempotent.idempotent-token-delete-error")
 @PostMapping("/submit")
 public Result<Void> submit(@RequestBody FormRequest request) {
     return Result.ok();
@@ -153,8 +154,8 @@ public Result<Void> submit(@RequestBody FormRequest request) {
 
 处理逻辑：
 
-- 未携带 Token：抛出 `ClientException`，错误码 `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR`，消息“幂等 Token 为空”。
-- Token 不存在或已被使用（`DistributedCache.delete(token)` 返回 `false`）：抛出 `ClientException`，错误码 `IDEMPOTENT_TOKEN_DELETE_ERROR`；消息优先取注解 `message`（默认“请勿重复操作”），仅当 `message` 为空白时使用错误码默认消息“幂等 Token 已被使用或失效”。
+- 未携带 Token：抛出 `ClientException`，错误码 `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR`，消息 Key 为 `error.idempotent.idempotent-token-null-error`。
+- Token 不存在或已被使用（`DistributedCache.delete(token)` 返回 `false`）：抛出 `ClientException`，错误码 `IDEMPOTENT_TOKEN_DELETE_ERROR`；消息取注解 `messageKey`（为空时使用 `error.idempotent.repeat-operation`），均为国际化 Key。
 - Token 在进入方法前即被删除，不会因目标方法异常而恢复；`name`、`key`、`uniqueKeyPrefix`、`timeout`、`unit` 在 Token 模式下不生效，有效期由申请 Token 时的 `expiredMillis` 决定。
 
 ### MQ 场景
@@ -202,11 +203,13 @@ Redis 连接（如 `spring.data.redis.host`、`spring.data.redis.port`）由 `re
 
 | 类型 | 说明 |
 | --- | --- |
-| `ClientException` | 锁获取失败（消息为 `@Idempotent.message`）或 Token 缺失/失效。由 `GlobalExceptionHandler` 统一转换（引入 `omega-web` 时）。 |
-| `IdempotentException` | 继承 `ServiceException`；找不到支持的处理组合，或 SpEL Key 求值失败。 |
+| `ClientException` | 锁获取失败（消息 Key 来自 `@Idempotent.messageKey`）或 Token 缺失/失效。由 `GlobalExceptionHandler` 统一转换（引入 `omega-web` 时）。 |
+| `IdempotentException` | 面向配置/使用错误的技术异常 `RuntimeException`；找不到支持的处理组合，或 SpEL Key 求值失败。 |
 | `RepeatConsumptionException` | 运行时异常，携带 `Boolean error`；仅在 MQ 模式内部流转，`error=false` 时切面返回 `null`，`error=true` 时抛出。 |
-| `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR` | Token 为空，默认消息“幂等 Token 为空”。 |
-| `IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR` | Token 已被使用或失效，默认消息“幂等 Token 已被使用或失效”。 |
+| `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR` | Token 为空，消息 Key `error.idempotent.idempotent-token-null-error`，文案由消息包提供。 |
+| `IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR` | Token 已被使用或失效，消息 Key `error.idempotent.idempotent-token-delete-error`，文案由消息包提供。 |
+
+模块内置 `i18n/omega/idempotent/messages.properties` 与 `messages_zh_CN.properties` 消息包，包含 `error.idempotent.repeat-operation`、`error.idempotent.idempotent-token-null-error`、`error.idempotent.idempotent-token-delete-error` 等键。配合 `omega-i18n-spring-boot-starter` 与 `omega-web` 的全局异常处理器，可按请求 `Accept-Language` 返回中文或英文消息；未启用 i18n 时异常处理器返回 messageKey。
 
 ## 扩展与自定义
 

@@ -127,10 +127,11 @@ Overloads that use the default bucket (`uploadFile(in, name)`, `deleteFile(key)`
 ## Implementation Notes
 
 - **Path resolution**: `resolveFile` converts backslashes to `/` in both `bucketName` and key, trims trailing slashes from `bucketName`, uses the key as-is when it equals `bucketName` or starts with `bucketName/`, and otherwise resolves it with `new File(bucketName, key)`.
-- **Upload**: the input stream is closed by `try-with-resources`; an IO failure throws `ServiceException("File upload failed: " + key)` with `BaseErrorCode.SERVICE_ERROR`.
-- **Download**: a missing file throws `ServiceException("File not found: " + key)`; the caller must close the returned `FileInputStream`.
-- **Delete**: a missing file is ignored silently; a failed deletion throws `ServiceException("File deletion failed: " + key)`.
-- **Rename**: the new key is generated with `buildKey(newFileName, false)` (a permanent key under the current date directory). A missing source file is ignored silently, and a failed `renameTo` throws `ServiceException`. Because the method returns `void`, the caller cannot obtain the new key.
+- **Upload**: the input stream is closed by `try-with-resources`; an IO failure throws a `ServiceException` carrying `error.file.upload-failed-detail` and `FileErrorCode.FILE_UPLOAD_FAILED`.
+- **Download**: a missing file throws a `ServiceException` carrying `error.file.not-found-detail` and `FileErrorCode.FILE_NOT_FOUND`; the caller must close the returned `FileInputStream`.
+- **Delete**: a missing file is ignored silently; a failed deletion throws a `ServiceException` carrying `error.file.delete-failed-detail` and `FileErrorCode.FILE_DELETE_FAILED`.
+- **Rename**: the new key is generated with `buildKey(newFileName, false)` (a permanent key under the current date directory). A missing source file is ignored silently, and a failed `renameTo` throws a `ServiceException` carrying `error.file.rename-failed-detail`. Because the method returns `void`, the caller cannot obtain the new key.
+- **i18n**: messages come from `i18n/omega/file/messages*.properties` in `omega-file-core-spring-boot-starter` and are resolved for the request locale by `omega-i18n-spring-boot-starter`.
 - **Copy**: uses the `FileService` default implementation (download then upload as a permanent file); batch delete calls `deleteFile` for each key.
 - **Temporary files**: only stored under the `tmp/` subdirectory; no expiration or cleanup is implemented.
 - **Pre-signed URLs**: not overridden; `generatePreSignedDownloadUrl` and `generatePreSignedUploadUrl` throw `UnsupportedOperationException`.

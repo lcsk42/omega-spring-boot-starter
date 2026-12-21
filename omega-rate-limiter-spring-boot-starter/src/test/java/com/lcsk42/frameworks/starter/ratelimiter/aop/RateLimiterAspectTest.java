@@ -41,7 +41,7 @@ class RateLimiterAspectTest {
         when(rateLimiter.rate()).thenReturn(5);
         when(rateLimiter.interval()).thenReturn(1);
         when(rateLimiter.unit()).thenReturn(java.util.concurrent.TimeUnit.SECONDS);
-        when(rateLimiter.message()).thenReturn("操作过于频繁");
+        when(rateLimiter.messageKey()).thenReturn("rate-limiter.custom");
         return rateLimiter;
     }
 
@@ -103,7 +103,13 @@ class RateLimiterAspectTest {
         assertThatThrownBy(
                 () -> aspect.aroundRateLimiter(joinPoint(), annotation(name, LimitType.GLOBAL)))
                 .isInstanceOf(RateLimiterException.class)
-                .hasMessage("操作过于频繁");
+                .satisfies(ex -> {
+                    RateLimiterException limiterException = (RateLimiterException) ex;
+                    assertThat(limiterException.getMessageKey())
+                            .isEqualTo("rate-limiter.custom");
+                    assertThat(limiterException.getErrorCode())
+                            .isEqualTo("SERVICE-COMMON-001");
+                });
         verify(limiter, never()).setRate(org.mockito.ArgumentMatchers.any(),
                 org.mockito.ArgumentMatchers.anyLong(),
                 org.mockito.ArgumentMatchers.any(Duration.class));
@@ -143,6 +149,9 @@ class RateLimiterAspectTest {
                 () -> aspect.aroundRateLimiter(joinPoint(), annotation(name, LimitType.GLOBAL)))
                 .isInstanceOf(
                         com.lcsk42.frameworks.starter.convention.exception.ServiceException.class)
-                .hasMessage("服务器限流异常，请稍候再试");
+                .satisfies(ex -> assertThat(
+                        ((com.lcsk42.frameworks.starter.convention.exception.AbstractException) ex)
+                                .getMessageKey())
+                        .isEqualTo("error.rate-limiter.rate-limiter-exception"));
     }
 }

@@ -56,7 +56,7 @@ public @interface EnumValue {
      *
      * @return 提示消息
      */
-    String message() default "参数值无效";
+    String message() default "{validation.enum.invalid}";
 
     /**
      * 分组

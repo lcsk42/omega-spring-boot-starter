@@ -8,7 +8,7 @@
 
 `omega-json-core-spring-boot-starter` is the lightweight core module of Omega JSON. It only contains JSON-related enums and exceptions, with no auto-configuration, beans, or resource files. It is depended on by `omega-json-jackson-spring-boot-starter` to decouple core contracts from the Jackson implementation.
 
-The module inherits the `omega-convention-spring-boot-starter` dependency from its parent aggregator POM, so `BaseEnum` and `ServiceException` are available directly.
+The module inherits the `omega-convention-spring-boot-starter` dependency from its parent aggregator POM, so `BaseEnum`, `ErrorCode`, and other conventions are available directly.
 
 ## Features
 
@@ -26,7 +26,7 @@ This enum is applied by the Jackson implementation module after reading its prop
 
 ### JSONException
 
-`com.lcsk42.frameworks.starter.json.core.exception.JSONException` extends `com.lcsk42.frameworks.starter.convention.exception.ServiceException` and provides a `JSONException(String message)` constructor. `JacksonUtil` throws this exception when serialization or deserialization fails; error details are available through `getErrorMessage()` and `getErrorCode()`.
+`com.lcsk42.frameworks.starter.json.core.exception.JSONException` is a technical `RuntimeException` with a `JSONException(String message)` constructor. `JacksonUtil` throws it when serialization or deserialization fails; it does not participate in business error-code i18n, and its message is intended for developer logs only.
 
 ## Requirements
 
@@ -65,7 +65,7 @@ BigNumberSerializeMode byDescription = BaseEnum.fromDescription(
 try {
     UserDTO user = JacksonUtil.toBean(json, UserDTO.class);
 } catch (JSONException e) {
-    log.warn("JSON parsing failed: {}, error code: {}", e.getErrorMessage(), e.getErrorCode());
+    log.warn("JSON parsing failed: {}", e.getMessage(), e);
 }
 ```
 
@@ -78,7 +78,7 @@ This module has no configuration properties of its own. The configuration key fo
 ## Extension and Customization
 
 - Business code can implement `BaseEnum<T>` directly and follow the same enum contract as `BigNumberSerializeMode`.
-- Custom exceptions can extend `ServiceException`, or reuse `JSONException` as the unified exception type for JSON processing failures.
+- Business exceptions can extend `ClientException`/`ServiceException`/`RemoteException` with `ErrorCode`/`I18nMessage`; `JSONException` is only a technical exception for JSON processing failures.
 - This module provides no SPI or auto-configuration extension points. For custom serialization behavior, see the configuration and extension sections of the Jackson implementation module.
 
 ## Related Documentation

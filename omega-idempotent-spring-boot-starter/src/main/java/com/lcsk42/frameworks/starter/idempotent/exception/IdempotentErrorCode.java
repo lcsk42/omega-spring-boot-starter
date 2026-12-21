@@ -14,12 +14,12 @@ public enum IdempotentErrorCode implements ErrorCode {
     IDEMPOTENT_TOKEN_NULL_ERROR(ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.IDEMPOTENT,
             ErrorNumber.of(1),
-            "幂等 Token 为空"),
+            "error.idempotent.idempotent-token-null-error"),
 
     IDEMPOTENT_TOKEN_DELETE_ERROR(ErrorSourceEnum.CLIENT,
             BusinessDomainEnum.IDEMPOTENT,
             ErrorNumber.of(2),
-            "幂等 Token 已被使用或失效"),
+            "error.idempotent.idempotent-token-delete-error"),
 
     ;
 
@@ -39,10 +39,7 @@ public enum IdempotentErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

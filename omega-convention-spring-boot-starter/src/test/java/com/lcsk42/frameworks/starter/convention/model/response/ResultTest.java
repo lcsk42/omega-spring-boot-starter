@@ -1,7 +1,5 @@
 package com.lcsk42.frameworks.starter.convention.model.response;
 
-import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
-import com.lcsk42.frameworks.starter.convention.exception.ClientException;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -24,23 +22,10 @@ class ResultTest {
 
     @Test
     void failResultsContainErrorCodeAndMessage() {
-        Result<Void> fail = Result.fail("failed");
+        Result<Void> fail = Result.fail("CODE-1", "failed");
         assertThat(fail.isSucceed()).isFalse();
-        assertThat(fail.getCode()).isEqualTo(BaseErrorCode.SERVICE_ERROR.getCode());
+        assertThat(fail.getCode()).isEqualTo("CODE-1");
         assertThat(fail.getMessage()).isEqualTo("failed");
-
-        Result<Void> defaultFail = Result.fail();
-        assertThat(defaultFail.getCode()).isEqualTo(BaseErrorCode.SERVICE_ERROR.getCode());
-        assertThat(defaultFail.getMessage()).isEqualTo(BaseErrorCode.SERVICE_ERROR.getMessage());
-    }
-
-    @Test
-    void failFromExceptionUsesExceptionFields() {
-        ClientException exception = new ClientException("invalid argument");
-        Result<Void> result = Result.fail(exception);
-        assertThat(result.isSucceed()).isFalse();
-        assertThat(result.getCode()).isEqualTo(exception.getErrorCode());
-        assertThat(result.getMessage()).isEqualTo("invalid argument");
     }
 
     @Test

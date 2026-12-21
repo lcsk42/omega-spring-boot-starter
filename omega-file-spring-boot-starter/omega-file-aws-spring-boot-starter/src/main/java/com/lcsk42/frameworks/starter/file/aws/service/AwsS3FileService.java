@@ -101,8 +101,9 @@ public class AwsS3FileService implements FileService {
                         RequestBody.fromInputStream(fileStream, tempFile.length()));
             }
         } catch (IOException exception) {
-            throw new ServiceException("File upload failed: " + fileName, exception,
-                    com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode.SERVICE_ERROR);
+            throw ServiceException.of("error.file.upload-failed-detail", new Object[] {fileName},
+                    exception,
+                    com.lcsk42.frameworks.starter.convention.errorcode.FileErrorCode.FILE_UPLOAD_FAILED);
         } finally {
             FileUtils.deleteQuietly(tempFile);
         }

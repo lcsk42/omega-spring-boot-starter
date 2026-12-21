@@ -51,9 +51,12 @@ public @interface Idempotent {
     TimeUnit unit() default TimeUnit.SECONDS;
 
     /**
-     * 提示信息
+     * 国际化消息 Key。
+     * <p>
+     * 为空时使用默认 Key {@code error.idempotent.repeat-operation}，文案由消息包维护。
+     * </p>
      */
-    String message() default "请勿重复操作";
+    String messageKey() default "";
 
     /**
      * 设置防重令牌 Key 前缀

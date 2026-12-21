@@ -31,7 +31,7 @@ class IdempotentTokenExecuteHandlerTest {
 
     private Idempotent annotation() {
         Idempotent idempotent = mock(Idempotent.class);
-        when(idempotent.message()).thenReturn("重复提交");
+        when(idempotent.messageKey()).thenReturn("idempotent.token.custom");
         return idempotent;
     }
 
@@ -64,13 +64,20 @@ class IdempotentTokenExecuteHandlerTest {
         request.removeHeader(HttpHeaderConstant.IDEMPOTENT_TOKEN);
         assertThatThrownBy(() -> handler.execute(null, annotation()))
                 .isInstanceOf(ClientException.class)
-                .hasMessage("幂等 Token 为空");
+                .satisfies(ex -> assertThat(((ClientException) ex).getMessageKey())
+                        .isEqualTo("error.idempotent.idempotent-token-null-error"));
 
         request.addHeader(HttpHeaderConstant.IDEMPOTENT_TOKEN, "token-2");
         when(cache.delete("token-2")).thenReturn(false);
         assertThatThrownBy(() -> handler.execute(null, annotation()))
                 .isInstanceOf(ClientException.class)
-                .hasMessage("重复提交");
+                .satisfies(ex -> {
+                    ClientException clientException = (ClientException) ex;
+                    assertThat(clientException.getMessageKey())
+                            .isEqualTo("idempotent.token.custom");
+                    assertThat(clientException.getErrorCode())
+                            .isEqualTo("CLIENT-IDEMPOTENT-002");
+                });
     }
 
     @Test

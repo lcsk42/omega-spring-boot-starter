@@ -18,7 +18,7 @@ import lombok.Getter;
  * <li>错误来源（客户端/服务端/远程）</li>
  * <li>业务域分类</li>
  * <li>域内唯一错误编号</li>
- * <li>人类可读的错误消息</li>
+ * <li>国际化消息 Key</li>
  * </ul>
  * </p>
  */
@@ -33,7 +33,7 @@ public enum BaseErrorCode implements ErrorCode {
      * </p>
      */
     CLIENT_ERROR(ErrorSourceEnum.CLIENT, BusinessDomainEnum.COMMON, ErrorNumber.of(1),
-            "Client-side error: Invalid request parameters or headers"),
+            "error.common.client-error"),
 
     /**
      * 通用系统执行错误（500）。
@@ -42,7 +42,7 @@ public enum BaseErrorCode implements ErrorCode {
      * </p>
      */
     SERVICE_ERROR(ErrorSourceEnum.SERVICE, BusinessDomainEnum.COMMON, ErrorNumber.of(1),
-            "System execution error: Internal server failure"),
+            "error.common.service-error"),
 
     /**
      * Feign 客户端请求错误（502）。
@@ -51,7 +51,7 @@ public enum BaseErrorCode implements ErrorCode {
      * </p>
      */
     SERVICE_FEIGN_ERROR(ErrorSourceEnum.SERVICE, BusinessDomainEnum.FEIGN, ErrorNumber.of(2),
-            "Feign request failed: Service unavailable or timeout"),
+            "error.feign.service-feign-error"),
 
     /**
      * 调用第三方远程服务失败（503）。
@@ -60,7 +60,7 @@ public enum BaseErrorCode implements ErrorCode {
      * </p>
      */
     REMOTE_ERROR(ErrorSourceEnum.REMOTE, BusinessDomainEnum.COMMON, ErrorNumber.of(1),
-            "Failed to call third-party service: Service unavailable"),
+            "error.common.remote-error"),
             ;
 
     /**
@@ -79,10 +79,7 @@ public enum BaseErrorCode implements ErrorCode {
     private final ErrorNumber errorNumber;
 
     /**
-     * 人类可读的错误消息。
-     * <p>
-     * 应提供足够的排错上下文信息，同时确保可以安全暴露给客户端。
-     * </p>
+     * 国际化消息 Key，对应 messages*.properties 中的文案键。
      */
-    private final String message;
+    private final String messageKey;
 }

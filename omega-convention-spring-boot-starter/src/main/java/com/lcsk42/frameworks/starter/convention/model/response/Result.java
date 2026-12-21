@@ -1,7 +1,5 @@
 package com.lcsk42.frameworks.starter.convention.model.response;
 
-import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
-import com.lcsk42.frameworks.starter.convention.exception.AbstractException;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,7 +9,6 @@ import org.springframework.util.StringUtils;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.util.Optional;
 
 @Getter
 @Builder
@@ -61,42 +58,6 @@ public class Result<T> implements Serializable {
      */
     public static <T> Result<T> ok(T data) {
         return Result.<T>builder().data(data).build();
-    }
-
-    /**
-     * 使用预定义服务错误构造一个默认失败响应。
-     *
-     * @return 包含标准错误码和消息的失败结果对象。
-     */
-    public static Result<Void> fail() {
-        return Result.<Void>builder().code(BaseErrorCode.SERVICE_ERROR.getCode())
-                .message(BaseErrorCode.SERVICE_ERROR.getMessage()).build();
-    }
-
-    /**
-     * 使用自定义错误消息构造一个失败响应。
-     *
-     * @param errorMessage 结果中包含的错误消息。
-     * @return 包含指定错误消息的失败结果对象。
-     */
-    public static Result<Void> fail(String errorMessage) {
-        return Result.<Void>builder().code(BaseErrorCode.SERVICE_ERROR.getCode())
-                .message(errorMessage).build();
-    }
-
-    /**
-     * 基于自定义平台异常构造一个失败响应。
-     *
-     * @param abstractException 包含错误详情的异常对象。
-     * @return 从异常中获取错误码和消息的失败结果对象。
-     */
-    public static Result<Void> fail(AbstractException abstractException) {
-        String errorCode =
-                Optional.ofNullable(abstractException.getErrorCode())
-                        .orElse(BaseErrorCode.SERVICE_ERROR.getCode());
-        String errorMessage = Optional.ofNullable(abstractException.getErrorMessage())
-                .orElse(BaseErrorCode.SERVICE_ERROR.getMessage());
-        return Result.<Void>builder().code(errorCode).message(errorMessage).build();
     }
 
     /**

@@ -12,7 +12,7 @@ The module depends on `omega-cache-redisson-spring-boot-starter` and `omega-comm
 
 ## Features
 
-- The `@Idempotent` annotation supports `name`, `key` (SpEL), `type`, `scene`, `timeout`, `unit`, `message`, and `uniqueKeyPrefix`.
+- The `@Idempotent` annotation supports `name`, `key` (SpEL), `type`, `scene`, `timeout`, `unit`, `messageKey`, and `uniqueKeyPrefix`.
 - RestAPI scene:
   - `PARAM`: builds a lock key from the request path, current user ID, and an MD5 of method arguments, using a Redisson `RLock` to block concurrent duplicate submissions.
   - `SPEL`: builds a lock key from `uniqueKeyPrefix`, `name`, and the evaluated SpEL expression, using a Redisson `RLock`.
@@ -69,7 +69,7 @@ public class OrderController {
 
     private final OrderService orderService;
 
-    @Idempotent(message = "Order is being processed, do not submit again")
+    @Idempotent(messageKey = "error.idempotent.repeat-operation")
     @PostMapping
     public Result<Long> create(@RequestBody OrderCreateRequest request) {
         return Result.ok(orderService.create(request));
@@ -77,7 +77,7 @@ public class OrderController {
 }
 ```
 
-If requests for the same user, same request path, and same argument JSON arrive concurrently while the method is running, only the first acquires the Redisson lock; the others throw `ClientException` with the annotation's `message`.
+If requests for the same user, same request path, and same argument JSON arrive concurrently while the method is running, only the first acquires the Redisson lock; the others throw `ClientException`. When the annotation `messageKey` is blank, the default key `error.idempotent.repeat-operation` is used; otherwise the value is treated directly as an i18n message key, never as literal text.
 
 ## Usage
 
@@ -93,7 +93,7 @@ If requests for the same user, same request path, and same argument JSON arrive 
 | `scene` | `IdempotentSceneEnum` / `RESTAPI` | Idempotent scene: `RESTAPI` or `MQ`. |
 | `timeout` | `long` / `60` | Timeout, used only by `MQ` mode as the state key TTL; the unit is given by `unit`. |
 | `unit` | `TimeUnit` / `SECONDS` | Time unit for `timeout`. |
-| `message` | `String` / `请勿重复操作` | Message for duplicate requests; used as the `ClientException` message when lock acquisition fails and preferred when a token is invalid. |
+| `messageKey` | `String` / `""` | i18n message key; when blank, uses the default key `error.idempotent.repeat-operation`. |
 | `uniqueKeyPrefix` | `String` / `""` | Prefix for the idempotent key, used only by `SPEL` and `MQ` modes. |
 
 ### Mode overview
@@ -115,7 +115,7 @@ If requests for the same user, same request path, and same argument JSON arrive 
 - `userId` comes from `UserContext.getUserId()`; if unavailable, a WARN log is written and `0` is used.
 - `md5` is the MD5 of `joinPoint.getArgs()` serialized by Jackson (empty when there are no arguments).
 
-The lock is acquired via `redissonClient.getLock(lockKey).tryLock()`. Failure throws `ClientException` with the annotation `message`; success releases the lock when the method returns or throws.
+The lock is acquired via `redissonClient.getLock(lockKey).tryLock()`. Failure throws a `ClientException` carrying the annotation `messageKey` (defaulting to `error.idempotent.repeat-operation` when blank); success releases the lock when the method returns or throws.
 
 ### RESTAPI + SPEL
 
@@ -125,7 +125,7 @@ The lock is acquired via `redissonClient.getLock(lockKey).tryLock()`. Failure th
         name = "order-create",
         key = "#request.orderNo",
         uniqueKeyPrefix = "idem",
-        message = "Order is being processed, do not submit again")
+        messageKey = "error.idempotent.repeat-operation")
 @PostMapping
 public Result<Long> create(@RequestBody OrderCreateRequest request) {
     return Result.ok(orderService.create(request));
@@ -144,7 +144,8 @@ public Result<Long> create(@RequestBody OrderCreateRequest request) {
 3. Annotate the target method:
 
 ```java
-@Idempotent(type = IdempotentTypeEnum.TOKEN, message = "Do not submit again")
+@Idempotent(type = IdempotentTypeEnum.TOKEN,
+        messageKey = "error.idempotent.idempotent-token-delete-error")
 @PostMapping("/submit")
 public Result<Void> submit(@RequestBody FormRequest request) {
     return Result.ok();
@@ -153,8 +154,8 @@ public Result<Void> submit(@RequestBody FormRequest request) {
 
 Handling:
 
-- No token: throws `ClientException` with `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR` and message "幂等 Token 为空".
-- Token missing or already used (`DistributedCache.delete(token)` returns `false`): throws `ClientException` with `IDEMPOTENT_TOKEN_DELETE_ERROR`; the message uses the annotation's `message` (default "请勿重复操作") when non-blank, otherwise the error code's default message "幂等 Token 已被使用或失效".
+- No token: throws `ClientException` with `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR` and message key `error.idempotent.idempotent-token-null-error`.
+- Token missing or already used (`DistributedCache.delete(token)` returns `false`): throws `ClientException` with `IDEMPOTENT_TOKEN_DELETE_ERROR`; the message uses the annotation `messageKey` (default `error.idempotent.repeat-operation` when blank), which is always an i18n key.
 - The token is deleted before the method runs and is not restored if the method fails. `name`, `key`, `uniqueKeyPrefix`, `timeout`, and `unit` do not apply in token mode; TTL is determined by `expiredMillis` at token creation.
 
 ### MQ scene
@@ -202,11 +203,13 @@ Redis connections (`spring.data.redis.host`, `spring.data.redis.port`, etc.) are
 
 | Type | Description |
 | --- | --- |
-| `ClientException` | Lock acquisition failure (message from `@Idempotent.message`) or missing/invalid token. Converted centrally by `GlobalExceptionHandler` when `omega-web` is present. |
-| `IdempotentException` | Extends `ServiceException`; thrown when no handler supports the scene/type combination or when SpEL key evaluation fails. |
+| `ClientException` | Lock acquisition failure (message key from `@Idempotent.messageKey`) or missing/invalid token. Converted centrally by `GlobalExceptionHandler` when `omega-web` is present. |
+| `IdempotentException` | Technical `RuntimeException` for configuration/usage errors; thrown when no handler supports the scene/type combination or when SpEL key evaluation fails. |
 | `RepeatConsumptionException` | Runtime exception carrying `Boolean error`; used internally in MQ mode. The aspect returns `null` when `error=false` and rethrows when `error=true`. |
-| `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR` | Token is empty; default message "幂等 Token 为空". |
-| `IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR` | Token already used or expired; default message "幂等 Token 已被使用或失效". |
+| `IdempotentErrorCode.IDEMPOTENT_TOKEN_NULL_ERROR` | Token is empty; message key `error.idempotent.idempotent-token-null-error`, text provided by the bundle. |
+| `IdempotentErrorCode.IDEMPOTENT_TOKEN_DELETE_ERROR` | Token already used or expired; message key `error.idempotent.idempotent-token-delete-error`, text provided by the bundle. |
+
+The module ships `i18n/omega/idempotent/messages.properties` and `messages_zh_CN.properties`, containing keys such as `error.idempotent.repeat-operation`, `error.idempotent.idempotent-token-null-error`, and `error.idempotent.idempotent-token-delete-error`. With `omega-i18n-spring-boot-starter` and the `omega-web` global exception handler, responses are localized according to `Accept-Language`; when i18n is disabled, the exception handler returns the message key.
 
 ## Extension and Customization
 

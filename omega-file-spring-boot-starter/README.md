@@ -10,6 +10,8 @@
 
 核心模块通过 `FileService` 接口屏蔽底层存储差异，并在 Spring Boot 自动配置中使用 Java `ServiceLoader`（SPI）机制自动发现类路径上的存储实现，按“唯一实现自动选中、多个实现按配置选择”的规则装配 `FileService` Bean。
 
+文件域错误消息由 `omega-file-core-spring-boot-starter` 提供 `i18n/omega/file/messages.properties` 与 `messages_zh_CN.properties` 消息包；各存储实现通过 `ServiceException.of(messageKey, args, FileErrorCode)` 抛出可国际化异常，配合 `omega-i18n-spring-boot-starter` 与 Web/Gateway 全局异常处理器按请求语言返回。
+
 ## 模块组成
 
 | 模块 | 说明 |

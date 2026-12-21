@@ -1,10 +1,11 @@
 package com.lcsk42.frameworks.starter.idempotent.impl.param;
 
 import com.lcsk42.frameworks.starter.common.util.UserContext;
-import com.lcsk42.frameworks.starter.convention.exception.ClientException;
+import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.idempotent.handler.AbstractIdempotentExecuteHandler;
 import com.lcsk42.frameworks.starter.idempotent.model.IdempotentContext;
 import com.lcsk42.frameworks.starter.idempotent.model.IdempotentParamWrapper;
+import com.lcsk42.frameworks.starter.idempotent.util.IdempotentMessageUtils;
 import com.lcsk42.frameworks.starter.json.jackson.util.JacksonUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -89,7 +90,8 @@ public class IdempotentParamExecuteHandler extends AbstractIdempotentExecuteHand
         String lockKey = wrapper.getLockKey();
         RLock lock = redissonClient.getLock(lockKey);
         if (!lock.tryLock()) {
-            throw new ClientException(wrapper.getIdempotent().message());
+            throw IdempotentMessageUtils.createException(wrapper.getIdempotent(),
+                    BaseErrorCode.CLIENT_ERROR);
         }
         IdempotentContext.put(LOCK, lock);
     }

@@ -13,8 +13,8 @@
 ## 功能特性
 
 - **统一响应**：`Result<T>` 支持成功/失败工厂方法、请求追踪 ID、可序列化以及流式设置 `requestId`。
-- **错误码体系**：`ErrorCode` 定义 `来源-业务域-三位编号` 格式（例如 `CLIENT-COMMON-001`），内置 `BaseErrorCode`、`FileErrorCode`、`SqlErrorCode` 三组错误码枚举。
-- **异常体系**：`AbstractException` 携带 `errorCode`、`errorMessage`、`errorSourceEnum`；`ClientException`、`ServiceException`、`RemoteException` 分别对应客户端、服务端和远程错误，可通过 `ErrorCode.toException()` 自动创建。
+- **错误码体系**：`ErrorCode` 定义 `来源-业务域-三位编号` 格式（例如 `CLIENT-COMMON-001`），只声明错误元数据与国际化 `messageKey`，不保存文案；内置 `BaseErrorCode`、`FileErrorCode`、`SqlErrorCode` 三组错误码枚举，对应中英文文案由 `omega-i18n-spring-boot-starter` 的消息包维护。
+- **异常体系**：`AbstractException` 携带 `errorCode`、`errorSourceEnum`、`messageKey` 与 `messageArgs`；`ClientException`、`ServiceException`、`RemoteException` 分别对应客户端、服务端和远程错误，可通过 `ErrorCode.toException()` 自动创建，也可通过 `I18nMessage` 与 `of(...)` 工厂方法构造可国际化的异常。
 - **枚举契约**：`BaseEnum<T>` 约定 `getValue()` 与 `getDescription()`，并提供按值/描述查找及值合法性校验的静态方法和默认方法。
 - **通用模型**：`PageQuery`（含默认分页与校验注解）、`PageResult`、`IdsRequest`、`LabelValueResult`、`BaseUserInfoDTO`。
 - **OpenAPI 注解**：模型字段附带 `@Schema` 描述，便于接入 API 文档模块。
@@ -68,20 +68,22 @@ boolean valid = OrderStatus.PENDING.isValidValue(1, OrderStatus.class);
 public enum OrderErrorCode implements ErrorCode {
 
     ORDER_NOT_FOUND(ErrorSourceEnum.CLIENT, BusinessDomainEnum.COMMON,
-            ErrorNumber.of(101), "订单不存在");
+            ErrorNumber.of(101), "error.order.not-found");
 
     private final ErrorSourceEnum errorSourceEnum;
     private final BusinessDomainEnum businessDomainEnum;
     private final ErrorNumber errorNumber;
-    private final String message;
+    private final String messageKey;
 }
 
 // 错误码格式：CLIENT-COMMON-101
 // 根据 errorSourceEnum 自动创建 ClientException / ServiceException / RemoteException
 throw OrderErrorCode.ORDER_NOT_FOUND.toException();
 
-// 也可以显式指定异常类型和自定义消息：
-// throw new ClientException("订单不存在", OrderErrorCode.ORDER_NOT_FOUND);
+// 使用国际化消息 Key 与参数
+// throw ServiceException.of("error.file.upload-failed-detail",
+//         new Object[] {"report.pdf"}, FileErrorCode.FILE_UPLOAD_FAILED);
+// throw ClientException.of(I18nMessage.of("error.order.not-found"), OrderErrorCode.ORDER_NOT_FOUND);
 ```
 
 内置的 `BaseErrorCode` 包含以下通用错误码：
@@ -100,13 +102,13 @@ throw OrderErrorCode.ORDER_NOT_FOUND.toException();
 ```java
 Result<UserDTO> success = Result.ok(user).withRequestId("req-1");
 
-Result<Void> failed = Result.fail(new ClientException("invalid argument"));
+Result<Void> failed = Result.fail("CLIENT-COMMON-101", "订单不存在");
 Result<String> custom = Result.fail("CLIENT-COMMON-101", "订单不存在", "trace-data");
 
 boolean succeed = success.isSucceed(); // code 为空时为 true
 ```
 
-`Result.ok()` 会生成 `code` 为空的成功响应；`Result.fail()` 默认使用 `BaseErrorCode.SERVICE_ERROR` 的错误码与消息。
+`Result.ok()` 会生成 `code` 为空的成功响应；`Result.fail(...)` 需要显式传入错误码与已解析的本地化消息，消息解析由 Web/Gateway 异常处理器或 `I18nMessageResolver` 完成。
 
 ### 分页查询与分页结果
 
@@ -145,11 +147,13 @@ idsRequest.setIds(List.of(1L, 2L));
 
 - 实现 `BaseEnum<T>` 定义业务枚举，即可复用 Omega 其他模块的枚举转换能力。
 - 实现 `ErrorCode` 并配合 `ErrorNumber` 定义业务错误码；`ErrorNumber` 取值范围为 0–999，并自动格式化为三位数字。
-- `ClientException`、`ServiceException`、`RemoteException` 均提供无参、错误码、消息以及完整参数构造器，可根据错误来源使用 `ErrorCode.toException()` 创建对应异常。
+- `ErrorCode#getMessageKey()` 返回稳定的国际化消息 Key；枚举本身不再保存任何文案，所有中文/英文文案统一放在 `i18n/omega/<module>/messages*.properties` 中。
+- `ClientException`、`ServiceException`、`RemoteException` 提供无参、`ErrorCode`、`I18nMessage` 以及带 cause 的构造器与 `of(...)` 工厂方法，可根据错误来源使用 `ErrorCode.toException()` 创建对应异常；模块内置的 `BaseErrorCode`、`FileErrorCode`、`SqlErrorCode` 文案已由 `omega-i18n-spring-boot-starter` 提供。
 
 ## 相关文档
 
 - [项目总览](../README.md)
 - [omega-core-spring-boot-starter](../omega-core-spring-boot-starter/README.md)
+- [omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.md)
 - [omega-design-pattern-spring-boot-starter](../omega-design-pattern-spring-boot-starter/README.md)
 - [omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.md)

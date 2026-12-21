@@ -143,6 +143,7 @@ This provider reuses `FileUploadProperties` under the prefix `framework.file.upl
 - **Download**: returns `ossClient.getObject(bucketName, key).getObjectContent()`; the caller closes the stream.
 - **Pre-signed URLs**: download uses `generatePresignedUrl(bucket, key, expiration)`; upload builds a `GeneratePresignedUrlRequest(bucket, key, HttpMethod.PUT)` with an expiration. Expiration is computed from `LocalDateTime.now().plus(duration)` converted to a `Date` using `ZoneId.systemDefault()`.
 - **Exception handling**: apart from constructor validation, SDK exceptions are not wrapped and runtime exceptions from the OSS SDK propagate directly.
+- **i18n**: uses `FileErrorCode` together with the `i18n/omega/file/messages*.properties` bundles from `omega-file-core`, allowing exceptions to be localized at the Web/Gateway response boundary for the request locale.
 - **Temporary files**: still use the `tmp/` key prefix; the module performs no expiration or cleanup.
 
 ## Related Documentation

@@ -31,6 +31,11 @@
             <artifactId>omega-common-spring-boot-starter</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>com.lcsk42</groupId>
+            <artifactId>omega-i18n-spring-boot-starter</artifactId>
+        </dependency>
+
         <!-- Spring Boot Web -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

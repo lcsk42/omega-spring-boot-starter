@@ -13,8 +13,8 @@ As the shared enum contract of Omega, `BaseEnum` not only offers `fromValue`, `f
 ## Features
 
 - **Unified response**: `Result<T>` provides success/failure factory methods, a request tracing ID, serialization support, and a fluent request ID setter.
-- **Error codes**: `ErrorCode` defines the `SOURCE-DOMAIN-NNN` format (for example `CLIENT-COMMON-001`) and ships with `BaseErrorCode`, `FileErrorCode`, and `SqlErrorCode`.
-- **Exception system**: `AbstractException` carries `errorCode`, `errorMessage`, and `errorSourceEnum`; `ClientException`, `ServiceException`, and `RemoteException` represent client, service, and remote errors and can be created automatically through `ErrorCode.toException()`.
+- **Error codes**: `ErrorCode` defines the `SOURCE-DOMAIN-NNN` format (for example `CLIENT-COMMON-001`) and declares only error metadata plus an i18n `messageKey`, never message text; it ships with `BaseErrorCode`, `FileErrorCode`, and `SqlErrorCode`, whose Chinese and English text is maintained by `omega-i18n-spring-boot-starter` bundles.
+- **Exception system**: `AbstractException` carries `errorCode`, `errorSourceEnum`, `messageKey`, and `messageArgs`; `ClientException`, `ServiceException`, and `RemoteException` represent client, service, and remote errors, can be created automatically through `ErrorCode.toException()`, and can also be built with `I18nMessage` and `of(...)` factory methods.
 - **Enum contract**: `BaseEnum<T>` requires `getValue()` and `getDescription()` and provides static/default methods for lookup by value or description and for value validation.
 - **Common models**: `PageQuery` (with defaults and validation annotations), `PageResult`, `IdsRequest`, `LabelValueResult`, and `BaseUserInfoDTO`.
 - **OpenAPI annotations**: Model fields carry `@Schema` descriptions for integration with the API documentation module.
@@ -68,20 +68,22 @@ boolean valid = OrderStatus.PENDING.isValidValue(1, OrderStatus.class);
 public enum OrderErrorCode implements ErrorCode {
 
     ORDER_NOT_FOUND(ErrorSourceEnum.CLIENT, BusinessDomainEnum.COMMON,
-            ErrorNumber.of(101), "Order not found");
+            ErrorNumber.of(101), "error.order.not-found");
 
     private final ErrorSourceEnum errorSourceEnum;
     private final BusinessDomainEnum businessDomainEnum;
     private final ErrorNumber errorNumber;
-    private final String message;
+    private final String messageKey;
 }
 
 // Error code: CLIENT-COMMON-101
 // Creates ClientException / ServiceException / RemoteException based on errorSourceEnum
 throw OrderErrorCode.ORDER_NOT_FOUND.toException();
 
-// You can also choose the exception type and custom message explicitly:
-// throw new ClientException("Order not found", OrderErrorCode.ORDER_NOT_FOUND);
+// Localized message key with arguments
+// throw ServiceException.of("error.file.upload-failed-detail",
+//         new Object[] {"report.pdf"}, FileErrorCode.FILE_UPLOAD_FAILED);
+// throw ClientException.of(I18nMessage.of("error.order.not-found"), OrderErrorCode.ORDER_NOT_FOUND);
 ```
 
 The built-in `BaseErrorCode` enum contains the following generic error codes:
@@ -100,13 +102,13 @@ The built-in `BaseErrorCode` enum contains the following generic error codes:
 ```java
 Result<UserDTO> success = Result.ok(user).withRequestId("req-1");
 
-Result<Void> failed = Result.fail(new ClientException("invalid argument"));
+Result<Void> failed = Result.fail("CLIENT-COMMON-101", "Order not found");
 Result<String> custom = Result.fail("CLIENT-COMMON-101", "Order not found", "trace-data");
 
 boolean succeed = success.isSucceed(); // true when code is empty
 ```
 
-`Result.ok()` produces a successful response with an empty `code`; `Result.fail()` defaults to the code and message of `BaseErrorCode.SERVICE_ERROR`.
+`Result.ok()` produces a successful response with an empty `code`; `Result.fail(...)` requires an explicit error code and an already-resolved localized message. Message resolution is handled by the Web/Gateway exception handlers or `I18nMessageResolver`.
 
 ### Pagination query and result
 
@@ -145,11 +147,13 @@ This module contains no auto-configuration classes or configuration properties a
 
 - Implement `BaseEnum<T>` for business enums to reuse the enum conversion support of other Omega modules.
 - Implement `ErrorCode` together with `ErrorNumber` to define business error codes; `ErrorNumber` accepts values from 0 to 999 and formats them as three digits.
-- `ClientException`, `ServiceException`, and `RemoteException` all offer constructors for default usage, error code, message, and full arguments; use `ErrorCode.toException()` to create the matching exception for the error source.
+- `ErrorCode#getMessageKey()` returns a stable i18n message key; enums store no message text at all, and all Chinese/English text lives in `i18n/omega/<module>/messages*.properties`.
+- `ClientException`, `ServiceException`, and `RemoteException` provide constructors for default usage, `ErrorCode`, `I18nMessage`, and cause variants plus `of(...)` factories; use `ErrorCode.toException()` to create the matching exception for the error source. Chinese and English text for `BaseErrorCode`, `FileErrorCode`, and `SqlErrorCode` is provided by `omega-i18n-spring-boot-starter`.
 
 ## Related Documentation
 
 - [Project Overview](../README.en.md)
 - [omega-core-spring-boot-starter](../omega-core-spring-boot-starter/README.en.md)
+- [omega-i18n-spring-boot-starter](../omega-i18n-spring-boot-starter/README.en.md)
 - [omega-design-pattern-spring-boot-starter](../omega-design-pattern-spring-boot-starter/README.en.md)
 - [omega-common-spring-boot-starter](../omega-common-spring-boot-starter/README.en.md)

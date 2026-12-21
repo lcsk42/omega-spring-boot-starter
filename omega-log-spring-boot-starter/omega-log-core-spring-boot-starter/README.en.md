@@ -194,7 +194,7 @@ public class MyLogService implements LogService {
 
 - **Custom collection behavior**: extend `AbstractLogHandler` and override the methods you need to change (such as `getIncludes`, `logDescription`, or `accessLogStart`), then register it as a `LogHandler` bean.
 - **Per-endpoint extension**: use `@Log(includes/excludes = ...)` on methods or classes to adjust captured fields without changing global configuration.
-- **Error handling**: `LogErrorCode` defines `MISSING_REQUEST`, `READ_REQUEST_BODY_FAILED`, and `MISSING_RESPONSE`. Constructing `LogRequest` without a web request context throws the corresponding exception.
+- **Error handling**: `LogErrorCode` defines `MISSING_REQUEST`, `READ_REQUEST_BODY_FAILED`, and `MISSING_RESPONSE`. Constructing `LogRequest` without a web request context throws the corresponding exception. The module ships `i18n/omega/log/messages.properties` and `messages_zh_CN.properties` with keys `error.log.missing-request`, `error.log.read-request-body-failed`, and `error.log.missing-response`, allowing localization through `omega-i18n-spring-boot-starter` for the request locale.
 
 ## Related Documentation
 
