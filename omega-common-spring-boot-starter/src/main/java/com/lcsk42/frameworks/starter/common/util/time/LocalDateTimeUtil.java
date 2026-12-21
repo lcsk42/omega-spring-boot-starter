@@ -88,16 +88,16 @@ public final class LocalDateTimeUtil {
     }
 
     /**
-     * 将 LocalDateTime 转换为系统默认时区的纪元秒数。
+     * 将 LocalDateTime 转换为系统默认时区的纪元毫秒数。
      *
      * @param localDateTime 要转换的日期时间
-     * @return 从 1970-01-01T00:00:00Z 开始的秒数（输入为 null 时返回 null）
+     * @return 从 1970-01-01T00:00:00Z 开始的毫秒数（输入为 null 时返回 null）
      */
     public static Long toEpochMilli(LocalDateTime localDateTime) {
         if (null == localDateTime) {
             return null;
         }
-        return localDateTime.atZone(ZoneId.systemDefault()).toInstant().getEpochSecond();
+        return localDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
     /**

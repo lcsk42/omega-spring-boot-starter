@@ -13,6 +13,7 @@
 
     <properties>
         <revision>1.0.0</revision>
+        <flatten.version>1.7.0</flatten.version>
     </properties>
 
     <dependencyManagement>
@@ -137,6 +138,13 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!-- 数据库模块 - MyBatis Flex 实现 -->
+            <dependency>
+                <groupId>com.lcsk42</groupId>
+                <artifactId>omega-database-mybatis-flex-spring-boot-starter</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
             <!-- 消息队列模块 - Rocket MQ 实现 -->
             <dependency>
                 <groupId>com.lcsk42</groupId>
@@ -251,6 +259,7 @@
                 <!-- 处理 revision 引用  -->
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
+                <version>${flatten.version}</version>
                 <configuration>
                     <updatePomFile>true</updatePomFile>
                     <flattenMode>resolveCiFriendliesOnly</flattenMode>

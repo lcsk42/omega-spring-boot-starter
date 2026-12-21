@@ -1,0 +1,5 @@
+--- ### MyBatis-Flex 默认配置
+mybatis-flex:
+  # 关闭启动 banner，保持与其它 starter 一致的输出风格
+  global-config:
+    print-banner: false

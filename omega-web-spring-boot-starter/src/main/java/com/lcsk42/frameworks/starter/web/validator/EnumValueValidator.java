@@ -31,8 +31,9 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, Object
 
     @Override
     public boolean isValid(Object value, ConstraintValidatorContext context) {
+        // null 交由 @NotNull/@NotBlank 处理，保持 Bean Validation 的标准语义
         if (value == null) {
-            return false;
+            return true;
         }
 
         // 处理数组场景
@@ -72,8 +73,11 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, Object
             return List.of(enumValues).contains(String.valueOf(value));
         }
 
+        if (enumClass == null || enumClass == Enum.class) {
+            return false;
+        }
         Enum[] enumConstants = enumClass.getEnumConstants();
-        if (enumConstants.length == 0) {
+        if (enumConstants == null || enumConstants.length == 0) {
             return false;
         }
 
@@ -107,7 +111,7 @@ public class EnumValueValidator implements ConstraintValidator<EnumValue, Object
     private boolean findEnumValue(Enum[] enumConstants, Object value) {
         for (Enum enumConstant : enumConstants) {
             if (enumConstant instanceof BaseEnum<?> baseEnum) {
-                if (baseEnum.toString().equals(value)) {
+                if (String.valueOf(baseEnum.getValue()).equals(value)) {
                     return true;
                 }
             } else if (enumConstant.toString().equals(value)) {

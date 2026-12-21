@@ -61,7 +61,7 @@ public interface FileService {
      * @return 文件名前缀（时间戳 + 下划线 + 去横线 UUID + 下划线）
      */
     default String generateFileNamePrefix() {
-        String timestamp = LocalDateTimeUtil.nowString(DatePattern.PURE_TIME_MS);
+        String timestamp = LocalDateTimeUtil.nowString(DatePattern.PURE_DATE_TIME_MS);
         String uuid =
                 UUID.randomUUID().toString().replace(StringConstant.DASHED, StringConstant.EMPTY);
         return timestamp + StringConstant.UNDERLINE + uuid + StringConstant.UNDERLINE;
@@ -157,8 +157,13 @@ public interface FileService {
      * @return 新文件副本的存储键/路径
      */
     default String copyFile(String oldKey, String fileName, String bucketName) {
-        InputStream inputStream = downloadFile(oldKey, bucketName);
-        return uploadFile(inputStream, fileName);
+        try (InputStream inputStream = downloadFile(oldKey, bucketName)) {
+            return uploadFile(inputStream, fileName, bucketName);
+        } catch (java.io.IOException e) {
+            throw new com.lcsk42.frameworks.starter.convention.exception.ServiceException(
+                    "File copy failed: " + oldKey, e,
+                    com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode.SERVICE_ERROR);
+        }
     }
 
     /**

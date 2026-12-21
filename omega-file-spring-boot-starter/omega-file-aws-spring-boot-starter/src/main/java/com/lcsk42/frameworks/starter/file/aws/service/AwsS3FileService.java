@@ -96,11 +96,13 @@ public class AwsS3FileService implements FileService {
             try (FileOutputStream out = new FileOutputStream(tempFile)) {
                 IoUtils.copy(inputStream, out);
             }
-            InputStream fileStream = new FileInputStream(tempFile);
-
-            s3Client.putObject(request, RequestBody.fromInputStream(fileStream, tempFile.length()));
+            try (InputStream fileStream = new FileInputStream(tempFile)) {
+                s3Client.putObject(request,
+                        RequestBody.fromInputStream(fileStream, tempFile.length()));
+            }
         } catch (IOException exception) {
-            throw new ServiceException("File upload failed: " + fileName);
+            throw new ServiceException("File upload failed: " + fileName, exception,
+                    com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode.SERVICE_ERROR);
         } finally {
             FileUtils.deleteQuietly(tempFile);
         }
@@ -113,7 +115,7 @@ public class AwsS3FileService implements FileService {
 
         CopyObjectRequest request =
                 CopyObjectRequest.builder().sourceBucket(bucketName).sourceKey(oldKey)
-                        .destinationBucket(properties.getBucketName()).destinationKey(key).build();
+                        .destinationBucket(bucketName).destinationKey(key).build();
         s3Client.copyObject(request);
 
         return key;

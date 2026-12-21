@@ -30,8 +30,6 @@ import java.util.concurrent.TimeUnit;
 public final class IdempotentSpELByMQExecuteHandler extends AbstractIdempotentExecuteHandler
         implements IdempotentSpELService {
 
-    private final static int TIMEOUT = 600;
-
     private final static String WRAPPER = "wrapper:spel:mq";
 
     private final static String LUA_SCRIPT_SET_IF_ABSENT_AND_GET_PATH =
@@ -49,9 +47,12 @@ public final class IdempotentSpELByMQExecuteHandler extends AbstractIdempotentEx
 
     @Override
     public void handler(IdempotentParamWrapper wrapper) {
-        String uniqueKey = wrapper.getIdempotent().uniqueKeyPrefix() + wrapper.getLockKey();
+        // KeyUtil 已拼接 uniqueKeyPrefix，这里直接使用 lockKey 避免重复前缀
+        String uniqueKey = wrapper.getLockKey();
+        Idempotent idempotent = wrapper.getIdempotent();
         String absentAndGet = this.setIfAbsentAndGet(uniqueKey,
-                IdempotentMQConsumeStatusEnum.CONSUMING.getStatus(), TIMEOUT, TimeUnit.SECONDS);
+                IdempotentMQConsumeStatusEnum.CONSUMING.getStatus(), idempotent.timeout(),
+                idempotent.unit());
 
         if (Objects.nonNull(absentAndGet)) {
             boolean error = IdempotentMQConsumeStatusEnum.isError(absentAndGet);
@@ -78,8 +79,7 @@ public final class IdempotentSpELByMQExecuteHandler extends AbstractIdempotentEx
     public void exceptionProcessing() {
         IdempotentParamWrapper wrapper = (IdempotentParamWrapper) IdempotentContext.getKey(WRAPPER);
         if (wrapper != null) {
-            Idempotent idempotent = wrapper.getIdempotent();
-            String uniqueKey = idempotent.uniqueKeyPrefix() + wrapper.getLockKey();
+            String uniqueKey = wrapper.getLockKey();
             try {
                 distributedCache.delete(uniqueKey);
             } catch (Throwable ex) {
@@ -94,7 +94,7 @@ public final class IdempotentSpELByMQExecuteHandler extends AbstractIdempotentEx
         IdempotentParamWrapper wrapper = (IdempotentParamWrapper) IdempotentContext.getKey(WRAPPER);
         if (wrapper != null) {
             Idempotent idempotent = wrapper.getIdempotent();
-            String uniqueKey = idempotent.uniqueKeyPrefix() + wrapper.getLockKey();
+            String uniqueKey = wrapper.getLockKey();
             try {
 
                 distributedCache.put(uniqueKey, IdempotentMQConsumeStatusEnum.CONSUMED.getStatus(),

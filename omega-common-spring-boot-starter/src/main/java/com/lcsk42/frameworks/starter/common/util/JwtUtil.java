@@ -62,8 +62,8 @@ public final class JwtUtil {
     public static String generateToken(@Nonnull Map<String, Object> claims,
             @Nonnull String secret,
             long expireSeconds) {
-        if (secret.isEmpty()) {
-            throw new IllegalArgumentException("Secret must not be empty");
+        if (StringUtils.isBlank(secret)) {
+            throw new IllegalArgumentException("Secret must not be blank");
         }
 
         SecretKey secretKey = getSecretKey(secret);
@@ -84,7 +84,8 @@ public final class JwtUtil {
      * @return Optional 包含 Claims 对象
      */
     public static Optional<Claims> parseToken(@Nonnull String token, @Nonnull String secret) {
-        if (StringUtils.isBlank(token) || !token.startsWith(TOKEN_PREFIX)) {
+        if (StringUtils.isBlank(secret) || StringUtils.isBlank(token)
+                || !token.startsWith(TOKEN_PREFIX)) {
             return Optional.empty();
         }
 

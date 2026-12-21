@@ -120,6 +120,8 @@ public class RateLimiterAspect {
             }
             // 尝试获取令牌
             return !rRateLimiter.tryAcquire();
+        } catch (RateLimiterException e) {
+            throw e;
         } catch (Exception e) {
             throw RateLimiterErrorCode.RATE_LIMITER_EXCEPTION.toException();
         }

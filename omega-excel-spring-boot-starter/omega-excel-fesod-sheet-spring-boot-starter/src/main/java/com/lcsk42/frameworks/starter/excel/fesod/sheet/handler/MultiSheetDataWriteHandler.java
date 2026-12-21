@@ -22,24 +22,31 @@ public class MultiSheetDataWriteHandler implements SheetDataWriteHandler {
 
     @Override
     public void write(Object o, HttpServletResponse response, ExcelResponse excelResponse) {
+        check(excelResponse);
         List<?> dataList = (List<?>) o;
+        Sheet[] sheets = excelResponse.sheets();
+        if (dataList.size() != sheets.length) {
+            throw ExcelErrorCode.EXCEL_SHEET_CONFIG_INVALID.toServiceException();
+        }
         ExcelWriter excelWriter = getExcelWriter(response, excelResponse);
 
+        try {
+            for (int i = 0; i < sheets.length; i++) {
+                Sheet sheet = sheets[i];
+                List<?> eleList = (List<?>) dataList.get(i);
 
-        Sheet[] sheets = excelResponse.sheets();
-
-        WriteSheet writeSheet;
-        for (int i = 0; i < sheets.length; i++) {
-            List<?> eleList = (List<?>) dataList.get(i);
-
-            if (CollectionUtils.isEmpty(eleList)) {
-                writeSheet = FesodSheet.writerSheet(excelResponse.sheets()[i].sheetName()).build();
-            } else {
-                Class<?> dataClass = dataList.getFirst().getClass();
-                writeSheet = getWriteSheet(excelResponse.sheets()[0], dataClass);
+                WriteSheet writeSheet;
+                if (CollectionUtils.isEmpty(eleList)) {
+                    Integer sheetNo = sheet.sheetNo() >= 0 ? sheet.sheetNo() : null;
+                    writeSheet = FesodSheet.writerSheet(sheetNo, sheet.sheetName()).build();
+                } else {
+                    Class<?> dataClass = eleList.getFirst().getClass();
+                    writeSheet = getWriteSheet(sheet, dataClass);
+                }
+                excelWriter.write(eleList, writeSheet);
             }
-            excelWriter.write(dataList, writeSheet);
+        } finally {
+            excelWriter.finish();
         }
-        excelWriter.finish();
     }
 }

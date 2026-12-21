@@ -33,7 +33,8 @@ public class IdempotentSpELByRestAPIExecuteHandler extends AbstractIdempotentExe
 
     @Override
     public void handler(IdempotentParamWrapper wrapper) {
-        String uniqueKey = wrapper.getIdempotent().uniqueKeyPrefix() + wrapper.getLockKey();
+        // KeyUtil 已拼接 uniqueKeyPrefix，这里直接使用 lockKey 避免重复前缀
+        String uniqueKey = wrapper.getLockKey();
         RLock lock = redissonClient.getLock(uniqueKey);
         if (!lock.tryLock()) {
             throw new ClientException(wrapper.getIdempotent().message());

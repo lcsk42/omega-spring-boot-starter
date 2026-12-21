@@ -31,9 +31,13 @@ public class AliyunOssFileService implements FileService {
     public AliyunOssFileService(FileUploadProperties properties) {
         this.properties = properties;
 
+        if (properties.getRegion() == null || properties.getRegion().isBlank()) {
+            throw new IllegalArgumentException("Alibaba Cloud OSS region must not be blank");
+        }
         ClientBuilderConfiguration clientBuilderConfiguration = new ClientBuilderConfiguration();
         clientBuilderConfiguration.setSignatureVersion(SignVersion.V4);
         this.ossClient = OSSClientBuilder.create().endpoint(properties.getEndpoint())
+                .region(properties.getRegion())
                 .credentialsProvider(CredentialsProviderFactory
                         .newDefaultCredentialProvider(properties.getAccessKeyId(),
                                 properties.getAccessKeySecret()))
@@ -85,7 +89,7 @@ public class AliyunOssFileService implements FileService {
     public void renameFile(String oldKey, String newFileName, String bucketName) {
         String key = buildKey(newFileName, false);
         ossClient.copyObject(bucketName, oldKey, bucketName, key);
-        deleteFile(oldKey);
+        deleteFile(oldKey, bucketName);
     }
 
     @Override

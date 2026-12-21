@@ -38,4 +38,11 @@ public final class CryptoContext {
      * 非对称加密算法私钥
      */
     private String privateKey;
+
+    /**
+     * 创建加密上下文实例
+     */
+    public static CryptoContext create() {
+        return new CryptoContext();
+    }
 }

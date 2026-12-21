@@ -7,6 +7,7 @@ import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.hibernate.validator.messageinterpolation.ParameterMessageInterpolator;
 
 import java.util.Set;
 
@@ -19,7 +20,11 @@ public final class Validators {
     private static final Validator VALIDATOR;
 
     static {
-        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        // 使用 ParameterMessageInterpolator，避免依赖可选的 jakarta.el 实现
+        ValidatorFactory factory = Validation.byDefaultProvider()
+                .configure()
+                .messageInterpolator(new ParameterMessageInterpolator())
+                .buildValidatorFactory();
         VALIDATOR = factory.getValidator();
     }
 

@@ -99,6 +99,18 @@ public class IdempotentParamExecuteHandler extends AbstractIdempotentExecuteHand
      */
     @Override
     public void postProcessing() {
+        releaseLock();
+    }
+
+    /**
+     * 异常流程同样需要释放锁，避免目标方法抛出异常后锁永久滞留
+     */
+    @Override
+    public void exceptionProcessing() {
+        releaseLock();
+    }
+
+    private void releaseLock() {
         RLock lock = null;
         try {
             lock = (RLock) IdempotentContext.getKey(LOCK);

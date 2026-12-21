@@ -7,7 +7,16 @@ import org.apache.commons.collections4.MapUtils;
 
 
 public class TokenServiceDefaultImpl implements TokenService {
-    private final String secret = System.getenv("FRAMEWORK_GATEWAY_TOKEN_SECRET");
+
+    private final String secret;
+
+    public TokenServiceDefaultImpl() {
+        this(System.getenv("FRAMEWORK_GATEWAY_TOKEN_SECRET"));
+    }
+
+    public TokenServiceDefaultImpl(String secret) {
+        this.secret = secret;
+    }
 
     @Override
     public BaseUserInfoDTO handlerToken(String token) {

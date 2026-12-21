@@ -6,7 +6,7 @@ import com.lcsk42.frameworks.starter.crypto.core.util.CryptoUtil;
 
 public class RsaProcessor extends AbstractCryptoProcessor {
 
-    protected RsaProcessor(CryptoContext context) {
+    public RsaProcessor(CryptoContext context) {
         super(context);
     }
 
@@ -17,6 +17,6 @@ public class RsaProcessor extends AbstractCryptoProcessor {
 
     @Override
     public String decrypt(String ciphertext) {
-        return CryptoUtil.encryptRsa(ciphertext, context.getPrivateKey());
+        return CryptoUtil.decryptRsa(ciphertext, context.getPrivateKey());
     }
 }

@@ -1,1 +1,1 @@
-com.lcsk42.frameworks.starter.database.mybatisflex.config.MybatisFlexProperties
+com.lcsk42.frameworks.starter.database.mybatisflex.config.MyBatisFlexAutoConfiguration

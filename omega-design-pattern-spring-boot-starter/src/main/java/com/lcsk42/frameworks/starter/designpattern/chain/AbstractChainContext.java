@@ -70,21 +70,14 @@ public final class AbstractChainContext<T> implements CommandLineRunner {
                 ApplicationContextHolder.getBeansOfType(AbstractChainHandler.class);
 
         chainFilterMap.forEach((beanName, bean) -> {
-            // 获取或初始化指定处理器名称对应的处理器列表
+            // 获取或初始化指定处理器名称对应的可变处理器列表
             List<AbstractChainHandler> abstractChainHandlers =
-                    abstractChainHandlerContainer.get(bean.getHandlerName());
-            if (CollectionUtils.isEmpty(abstractChainHandlers)) {
-                abstractChainHandlers = new ArrayList<>();
-            }
+                    abstractChainHandlerContainer.computeIfAbsent(bean.getHandlerName(),
+                            key -> new ArrayList<>());
             abstractChainHandlers.add(bean);
 
             // 根据 order 值 (Ordered 接口) 对处理器进行排序
-            List<AbstractChainHandler> actualAbstractChainHandlers =
-                    abstractChainHandlers.stream().sorted(Comparator.comparing(Ordered::getOrder))
-                            .toList();
-
-            // 用排序后的处理器更新容器
-            abstractChainHandlerContainer.put(bean.getHandlerName(), actualAbstractChainHandlers);
+            abstractChainHandlers.sort(Comparator.comparing(Ordered::getOrder));
         });
     }
 }

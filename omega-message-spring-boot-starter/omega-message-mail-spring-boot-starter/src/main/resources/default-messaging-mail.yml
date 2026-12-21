@@ -1,3 +1,8 @@
---- ### 邮件配置
-spring.mail:
-  default-encoding: utf-8
+--- ### 邮件配置默认值
+framework:
+  message:
+    mail:
+      protocol: smtp
+      port: 25
+      ssl-enabled: true
+      default-encoding: UTF-8

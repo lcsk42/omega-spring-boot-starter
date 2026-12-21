@@ -40,7 +40,12 @@ public class BaseEnumParameterHandler implements ParameterCustomizer, PropertyCu
             return parameterModel;
         }
         // 自定义枚举描述并封装参数配置
-        configureSchema(parameterModel.getSchema(), parameterType);
+        Schema<?> schema = parameterModel.getSchema();
+        if (schema == null) {
+            schema = new Schema<>();
+            parameterModel.setSchema(schema);
+        }
+        configureSchema(schema, parameterType);
         parameterModel.setDescription(appendEnumDescription(description, parameterType));
         return parameterModel;
     }
@@ -51,6 +56,9 @@ public class BaseEnumParameterHandler implements ParameterCustomizer, PropertyCu
         // 判断是否为 BaseEnum 的子类型
         if (!ClassUtils.isAssignable(rawClass, BaseEnum.class)) {
             return schema;
+        }
+        if (schema == null) {
+            schema = new Schema<>();
         }
         // 自定义参数描述并封装参数配置
         configureSchema(schema, rawClass);
@@ -81,7 +89,7 @@ public class BaseEnumParameterHandler implements ParameterCustomizer, PropertyCu
      * @return 追加后的描述字符串
      */
     private String appendEnumDescription(String originalDescription, Class<?> enumClass) {
-        return originalDescription +
+        return StringUtils.defaultString(originalDescription) +
                 "<span style='color:red'>" +
                 ApiDocUtil.getDescMap(enumClass) +
                 "</span>";

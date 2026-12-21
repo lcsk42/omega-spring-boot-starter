@@ -64,8 +64,7 @@ public class WebSocketHandler extends TextWebSocketHandler {
      * @return 客户端 ID
      */
     private String getClientId(WebSocketSession session) {
-        return session.getAttributes()
-                .get(webSocketConfiguration.getClientIdKey())
-                .toString();
+        Object clientId = session.getAttributes().get(webSocketConfiguration.getClientIdKey());
+        return clientId != null ? clientId.toString() : session.getId();
     }
 }

@@ -1,6 +1,5 @@
 package com.lcsk42.frameworks.starter.excel.fesod.sheet.event;
 
-import com.google.common.collect.Lists;
 import com.lcsk42.frameworks.starter.excel.fesod.sheet.annotation.ExcelLine;
 import com.lcsk42.frameworks.starter.excel.fesod.sheet.validation.Validators;
 import com.lcsk42.frameworks.starter.excel.fesod.sheet.vo.ExcelImportErrorMessage;
@@ -9,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.fesod.sheet.context.AnalysisContext;
 import org.springframework.util.ReflectionUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -16,9 +16,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public class DefaultAnalysisEventListener extends ListAnalysisEventListener<Object> {
 
-    private final List<Object> dataList = Lists.newArrayList();
+    private final List<Object> dataList = new ArrayList<>();
 
-    private final List<ExcelImportErrorMessage> errorMessageList = Lists.newArrayList();
+    private final List<ExcelImportErrorMessage> errorMessageList = new ArrayList<>();
 
     private Long lineNumber = 1L;
 

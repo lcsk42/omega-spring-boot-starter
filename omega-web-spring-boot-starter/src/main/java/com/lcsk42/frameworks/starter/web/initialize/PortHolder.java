@@ -3,10 +3,8 @@ package com.lcsk42.frameworks.starter.web.initialize;
 import lombok.Getter;
 import org.springframework.boot.web.context.WebServerInitializedEvent;
 import org.springframework.context.ApplicationListener;
-import org.springframework.stereotype.Component;
 
 @Getter
-@Component
 public class PortHolder implements ApplicationListener<WebServerInitializedEvent> {
 
     /**

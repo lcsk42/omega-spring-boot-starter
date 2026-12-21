@@ -16,7 +16,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -482,7 +481,13 @@ public final class LogUtil {
      * @return 是否符合条件
      */
     public static boolean contains(Set<Include> includes, Include... include) {
-        return CollectionUtils.containsAny(includes, Include.ALL, include);
+        if (includes == null || includes.isEmpty()) {
+            return false;
+        }
+        if (includes.contains(Include.ALL)) {
+            return true;
+        }
+        return include != null && Stream.of(include).anyMatch(includes::contains);
     }
 
     /**

@@ -65,6 +65,7 @@ public class ApiCryptoFilter implements Filter {
                 ObjectUtils.defaultIfNull(responseWrapper, response));
         // 响应加密，执行完成后，响应密文
         if (isResponseEncrypt) {
+            String contentType = response.getContentType();
             servletResponse.reset();
             // 获取密文
             String encryptContent =
@@ -72,6 +73,9 @@ public class ApiCryptoFilter implements Filter {
                             response,
                             properties.getPublicKey(),
                             secretKeyHeader);
+            if (StringUtils.isNotBlank(contentType)) {
+                servletResponse.setContentType(contentType);
+            }
             // 写出密文
             servletResponse.getWriter().write(encryptContent);
         }

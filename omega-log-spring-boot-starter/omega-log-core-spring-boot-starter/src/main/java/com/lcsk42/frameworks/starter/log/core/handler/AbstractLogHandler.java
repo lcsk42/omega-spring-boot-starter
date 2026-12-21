@@ -69,12 +69,12 @@ public abstract class AbstractLogHandler implements LogHandler {
             Class<?> targetClass) {
         Set<Include> includeSet = this.getIncludes(includes, targetMethod, targetClass);
         LogRecord logRecord = this.finish(recorder, endTime, includeSet);
-        // 记录日志描述
-        if (LogUtil.contains(includes, Include.DESCRIPTION)) {
+        // 记录日志描述（使用合并了方法/类注解后的 includeSet）
+        if (LogUtil.contains(includeSet, Include.DESCRIPTION)) {
             this.logDescription(logRecord, targetMethod);
         }
         // 记录所属模块
-        if (LogUtil.contains(includes, Include.MODULE)) {
+        if (LogUtil.contains(includeSet, Include.MODULE)) {
             this.logModule(logRecord, targetMethod, targetClass);
         }
         return logRecord;

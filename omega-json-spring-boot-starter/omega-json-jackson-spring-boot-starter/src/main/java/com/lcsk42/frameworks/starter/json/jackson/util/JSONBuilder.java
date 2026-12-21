@@ -1,10 +1,8 @@
 package com.lcsk42.frameworks.starter.json.jackson.util;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.lcsk42.frameworks.starter.core.ApplicationContextHolder;
 import com.lcsk42.frameworks.starter.designpattern.builder.Builder;
 
 import java.util.List;
@@ -14,11 +12,8 @@ import java.util.Objects;
 public final class JSONBuilder implements Builder<JsonNode> {
 
     private JSONBuilder() {
-        this.rootNode = OBJECT_MAPPER.createObjectNode();
+        this.rootNode = JacksonUtil.getObjectMapper().createObjectNode();
     }
-
-    private static final ObjectMapper OBJECT_MAPPER =
-            ApplicationContextHolder.getBean(ObjectMapper.class);
 
     private final ObjectNode rootNode;
 
@@ -123,7 +118,7 @@ public final class JSONBuilder implements Builder<JsonNode> {
     public JSONBuilder put(String key, Object value) {
         Objects.requireNonNull(key, "Illegal null key detected");
         if (value != null) {
-            rootNode.set(key, OBJECT_MAPPER.valueToTree(value));
+            rootNode.set(key, JacksonUtil.getObjectMapper().valueToTree(value));
         }
         return this;
     }
@@ -138,9 +133,9 @@ public final class JSONBuilder implements Builder<JsonNode> {
     public JSONBuilder put(String key, List<?> list) {
         Objects.requireNonNull(key, "Illegal null key detected");
         if (list != null) {
-            ArrayNode arrayNode = OBJECT_MAPPER.createArrayNode();
+            ArrayNode arrayNode = JacksonUtil.getObjectMapper().createArrayNode();
             for (Object item : list) {
-                arrayNode.add(OBJECT_MAPPER.valueToTree(item));
+                arrayNode.add(JacksonUtil.getObjectMapper().valueToTree(item));
             }
             rootNode.set(key, arrayNode);
         }
@@ -157,7 +152,7 @@ public final class JSONBuilder implements Builder<JsonNode> {
     public JSONBuilder put(String key, Map<?, ?> map) {
         Objects.requireNonNull(key, "Illegal null key detected");
         if (map != null) {
-            ObjectNode objectNode = OBJECT_MAPPER.valueToTree(map);
+            ObjectNode objectNode = JacksonUtil.getObjectMapper().valueToTree(map);
             rootNode.set(key, objectNode);
         }
         return this;

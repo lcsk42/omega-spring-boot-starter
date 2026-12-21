@@ -51,8 +51,13 @@ public class ExcelReturnValueHandler implements HandlerMethodReturnValueHandler 
         // 设置响应头
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                 .filename(fileName + excelType, StandardCharsets.UTF_8).build().toString());
-        response.setContentType(
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=utf-8");
+        String contentType = switch (excelResponse.excelType()) {
+            case XLSX ->
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8";
+            case XLS -> "application/vnd.ms-excel;charset=UTF-8";
+            case CSV -> "text/csv;charset=UTF-8";
+        };
+        response.setContentType(contentType);
 
         sheetDataWriteHandlerList.stream()
                 .filter(handler -> handler.support(returnValue))

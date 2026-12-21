@@ -20,38 +20,63 @@ import java.util.Objects;
 public class BaseEnumDeserializer extends JsonDeserializer<BaseEnum> {
 
     /**
-     * 静态实例
+     * 静态实例（兼容旧用法，此时通过字段上下文推断枚举类型）
      */
     public static final BaseEnumDeserializer INSTANCE = new BaseEnumDeserializer();
+
+    /**
+     * 目标枚举类型；由 {@link SimpleDeserializersWrapper} 按具体枚举类型创建
+     */
+    private final Class<? extends BaseEnum> enumClass;
+
+    public BaseEnumDeserializer() {
+        this(null);
+    }
+
+    public BaseEnumDeserializer(Class<? extends BaseEnum> enumClass) {
+        this.enumClass = enumClass;
+    }
 
     @Override
     public BaseEnum deserialize(JsonParser jsonParser,
             DeserializationContext deserializationContext)
             throws IOException {
+        String value = jsonParser.getText();
+        if (enumClass != null) {
+            return this.getEnum(enumClass, value);
+        }
+        // 兼容旧用法：通过当前字段上下文推断枚举类型
+        if (jsonParser.getCurrentValue() == null) {
+            return null;
+        }
         Class<?> targetClass = jsonParser.getCurrentValue().getClass();
         String fieldName = jsonParser.getCurrentName();
-        String value = jsonParser.getText();
-        return this.getEnum(targetClass, value, fieldName);
+        Field field = FieldUtils.getDeclaredField(targetClass, fieldName, true);
+        if (field == null) {
+            return null;
+        }
+        return this.getEnum(field.getType(), value);
     }
 
     /**
-     * 通过某字段对应值获取枚举实例，获取不到时为 {@code null}
+     * 通过值获取枚举实例，获取不到时为 {@code null}
      *
-     * @param targetClass 目标类型
+     * @param fieldTypeClass 枚举类型
      * @param value 字段值
-     * @param fieldName 字段名
-     * @return 对应枚举实例 ，获取不到时为 {@code null}
+     * @return 对应枚举实例，获取不到时为 {@code null}
      */
-    private BaseEnum getEnum(Class<?> targetClass, String value, String fieldName) {
-        Field field = FieldUtils.getDeclaredField(targetClass, fieldName, true);
-        Class<?> fieldTypeClass = field.getType();
+    private BaseEnum getEnum(Class<?> fieldTypeClass, String value) {
+        if (fieldTypeClass == null || !ClassUtils.isAssignable(fieldTypeClass, BaseEnum.class)) {
+            return null;
+        }
         Object[] enumConstants = fieldTypeClass.getEnumConstants();
+        if (enumConstants == null) {
+            return null;
+        }
         for (Object enumConstant : enumConstants) {
-            if (ClassUtils.isAssignable(fieldTypeClass, BaseEnum.class)) {
-                BaseEnum baseEnum = (BaseEnum) enumConstant;
-                if (Objects.equals(String.valueOf(baseEnum.getValue()), value)) {
-                    return baseEnum;
-                }
+            BaseEnum baseEnum = (BaseEnum) enumConstant;
+            if (Objects.equals(String.valueOf(baseEnum.getValue()), value)) {
+                return baseEnum;
             }
         }
         return null;

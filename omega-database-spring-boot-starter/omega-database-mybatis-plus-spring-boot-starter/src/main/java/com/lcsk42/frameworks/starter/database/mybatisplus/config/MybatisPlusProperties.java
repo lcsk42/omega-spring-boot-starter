@@ -37,7 +37,7 @@ public class MybatisPlusProperties {
     /**
      * 分页插件配置
      */
-    private Pagination pagination;
+    private Pagination pagination = new Pagination();
 
     /**
      * 启用乐观锁插件

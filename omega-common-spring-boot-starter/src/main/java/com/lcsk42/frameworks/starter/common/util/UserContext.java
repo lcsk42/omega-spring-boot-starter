@@ -35,7 +35,8 @@ public final class UserContext {
      * @return userId
      */
     public static Long getUserId() {
-        return getUser().getUserId();
+        BaseUserInfoDTO user = getUser();
+        return user != null ? user.getUserId() : null;
     }
 
     /**

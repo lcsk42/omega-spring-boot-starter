@@ -36,7 +36,11 @@ public class ExcelListConverter implements Converter<List> {
     public List convertToJavaData(ReadCellData<?> cellData, ExcelContentProperty contentProperty,
             GlobalConfiguration globalConfiguration) {
         String stringValue = cellData.getStringValue();
-        return List.of(StringUtils.split(stringValue, StringConstant.COMMA));
+        if (StringUtils.isBlank(stringValue)) {
+            return List.of();
+        }
+        String[] values = StringUtils.split(stringValue, StringConstant.COMMA);
+        return values == null ? List.of() : List.of(values);
     }
 
     @Override

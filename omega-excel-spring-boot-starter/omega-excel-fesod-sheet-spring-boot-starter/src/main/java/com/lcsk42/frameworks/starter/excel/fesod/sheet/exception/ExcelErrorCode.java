@@ -15,12 +15,12 @@ public enum ExcelErrorCode implements ErrorCode {
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(1),
-            "@ResponseExcel sheet configuration is invalid"),
+            "@ExcelResponse sheet configuration is invalid"),
     EXCEL_RETURN_TYPE_NOT_LIST(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,
             ErrorNumber.of(2),
-            "@ResponseExcel return value must be of type List"),
+            "@ExcelResponse return value must be of type List"),
     EXCEL_EXPORT_HEADER_MISSING(
             ErrorSourceEnum.REMOTE,
             BusinessDomainEnum.FILE,

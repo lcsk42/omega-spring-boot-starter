@@ -74,7 +74,7 @@ public interface Cache {
      * @param value 要存储的对象
      */
     default <T> void put(@NotBlank String key, T value) {
-        putIfAbsent(key, value, getDefaultTimeOut());
+        put(key, value, getDefaultTimeOut());
     }
 
     /**
@@ -118,7 +118,7 @@ public interface Cache {
     /**
      * 设置缓存
      * <p>
-     * 如果键不存在，则不设置
+     * 仅当键已经存在时才设置
      * </p>
      *
      * @param key 键
@@ -132,7 +132,7 @@ public interface Cache {
     /**
      * 设置缓存
      * <p>
-     * 如果键不存在，则不设置
+     * 仅当键已经存在时才设置
      * </p>
      *
      * @param key 键
@@ -308,7 +308,7 @@ public interface Cache {
      *
      * @param key 键
      * @param value 值
-     * @return 分数（null 表示元素不存在）
+     * @return 分数（元素不存在时返回 0）
      */
     <T> double zScore(@NotBlank String key, T value);
 
@@ -317,7 +317,7 @@ public interface Cache {
      *
      * @param key 键
      * @param value 值
-     * @return 排名（从 0 开始，null 表示元素不存在）
+     * @return 排名（从 0 开始，元素不存在时返回 0）
      */
     <T> long zRank(@NotBlank String key, T value);
 

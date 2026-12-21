@@ -10,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * 单词数字编解码工具类。
@@ -27,7 +28,7 @@ public final class WordNumberUtil {
     private static final long RADIX = 2048;
 
     /**
-     * 将非负 long 数值编码为单词序列字符串（使用默认空格分隔）。
+     * 将非负 long 数值编码为单词序列字符串（默认使用 '-' 分隔）。
      *
      * @param wordList 词表
      * @param number 待编码的非负数值
@@ -71,7 +72,7 @@ public final class WordNumberUtil {
     }
 
     /**
-     * 将单词序列字符串解码为非负 long 数值（使用默认空格分隔）。
+     * 将单词序列字符串解码为非负 long 数值（默认使用 '-' 分隔）。
      *
      * @param wordList 词表
      * @param word 单词序列字符串
@@ -95,7 +96,7 @@ public final class WordNumberUtil {
         Preconditions.checkArgument(StringUtils.isNotBlank(word), "转换异常：待解码字符串不能为空");
 
         long result = 0L;
-        for (String item : word.split(separator, -1)) {
+        for (String item : word.split(Pattern.quote(separator), -1)) {
             int idx = wordList.getIndex(item);
             if (idx < 0) {
                 throw new IllegalArgumentException("单词转数值失败，未知单词：" + item);

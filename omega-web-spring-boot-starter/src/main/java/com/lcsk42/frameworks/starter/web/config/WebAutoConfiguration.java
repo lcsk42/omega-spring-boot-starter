@@ -13,6 +13,8 @@ import com.lcsk42.frameworks.starter.web.service.impl.TokenServiceDefaultImpl;
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.MessageSource;
@@ -117,6 +119,7 @@ public class WebAutoConfiguration {
      * </p>
      */
     @Bean
+    @ConditionalOnMissingBean(Validator.class)
     public Validator validator(MessageSource messageSource) {
         try (LocalValidatorFactoryBean factoryBean = new LocalValidatorFactoryBean()) {
             // 国际化
@@ -128,35 +131,47 @@ public class WebAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public TokenService tokenService() {
-        return new TokenServiceDefaultImpl();
+    public TokenService tokenService(ConfigurableEnvironment environment) {
+        String secret = environment.getProperty("framework.web.token-secret");
+        if (StringUtils.isBlank(secret)) {
+            secret = environment.getProperty("framework.gateway.token-secret");
+        }
+        if (StringUtils.isBlank(secret)) {
+            secret = System.getenv("FRAMEWORK_GATEWAY_TOKEN_SECRET");
+        }
+        return new TokenServiceDefaultImpl(secret);
     }
 
     /**
      * 用户信息传递过滤器
      */
     @Bean
-    public FilterRegistrationBean<UserTransmitFilter> globalUserTransmitFilter() {
+    public FilterRegistrationBean<UserTransmitFilter> globalUserTransmitFilter(
+            TokenService tokenService) {
         FilterRegistrationBean<UserTransmitFilter> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new UserTransmitFilter(tokenService()));
+        registration.setFilter(new UserTransmitFilter(tokenService));
         registration.addUrlPatterns("/*");
         registration.setOrder(100);
         return registration;
     }
 
     /**
-     * 启动时打印 Nacos 配置信息
+     * 启动时打印 Nacos 配置信息（Nacos Discovery 不可用时跳过，避免强耦合导致启动失败）
      */
     @Bean
-    public String printNacosConfiguration(NacosDiscoveryProperties discoveryProperties) {
-        log.debug(
-                "[Omega] -Nacos Info{serverAddr='{}', username='{}', namespace='{}', group='{}', service='{}', ip='{}'}",
-                discoveryProperties.getServerAddr(),
-                discoveryProperties.getUsername(),
-                discoveryProperties.getNamespace(),
-                discoveryProperties.getGroup(),
-                discoveryProperties.getService(),
-                discoveryProperties.getIp());
+    public String printNacosConfiguration(
+            ObjectProvider<NacosDiscoveryProperties> discoveryPropertiesProvider) {
+        NacosDiscoveryProperties discoveryProperties = discoveryPropertiesProvider.getIfAvailable();
+        if (discoveryProperties != null) {
+            log.debug(
+                    "[Omega] -Nacos Info{serverAddr='{}', username='{}', namespace='{}', group='{}', service='{}', ip='{}'}",
+                    discoveryProperties.getServerAddr(),
+                    discoveryProperties.getUsername(),
+                    discoveryProperties.getNamespace(),
+                    discoveryProperties.getGroup(),
+                    discoveryProperties.getService(),
+                    discoveryProperties.getIp());
+        }
         return "[Omega] - Nacos Service Configuration Printed.";
     }
 

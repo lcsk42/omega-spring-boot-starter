@@ -73,8 +73,6 @@ public final class ExcelUtil {
                     .registerConverter(new ExcelListConverter())
                     // 自动转换 List
                     .registerConverter(new ExcelListWriteConverter())
-                    // 自动列宽
-                    .registerWriteHandler(new LongestMatchColumnWidthStyleStrategy())
                     .sheet(sheetName)
                     .excludeColumnFieldNames(excludeColumnFieldNames)
                     .doWrite(list);

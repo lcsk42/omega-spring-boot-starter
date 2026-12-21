@@ -1,6 +1,7 @@
 package com.lcsk42.frameworks.starter.excel.fesod.sheet.converters;
 
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.fesod.sheet.converters.Converter;
 import org.apache.fesod.sheet.enums.CellDataTypeEnum;
@@ -48,15 +49,16 @@ public class ExcelBigNumberConverter implements Converter<Long> {
     public WriteCellData<Object> convertToExcelData(Long value,
             ExcelContentProperty contentProperty,
             GlobalConfiguration globalConfiguration) {
-        if (value != null) {
-            String str = Long.toString(value);
-            if (str.length() > MAX_LENGTH) {
-                return new WriteCellData<>(str);
-            }
+        if (value == null) {
+            return new WriteCellData<>(StringUtils.EMPTY);
+        }
+        String str = Long.toString(value);
+        if (str.length() > MAX_LENGTH) {
+            return new WriteCellData<>(str);
         }
 
-        WriteCellData<Object> writeCellData =
-                new WriteCellData<>(NumberUtils.createBigDecimal(String.valueOf(value)));
+        WriteCellData<Object> writeCellData = new WriteCellData<>(
+                NumberUtils.createBigDecimal(str));
         writeCellData.setType(CellDataTypeEnum.NUMBER);
         return writeCellData;
     }

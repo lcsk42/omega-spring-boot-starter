@@ -3,7 +3,6 @@ package com.lcsk42.frameworks.starter.convention.model.response;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.List;
@@ -11,7 +10,6 @@ import java.util.List;
 @Getter
 @Setter
 @Builder
-@NoArgsConstructor
 @AllArgsConstructor
 public class PageResult<V> {
     /**
@@ -38,9 +36,15 @@ public class PageResult<V> {
     @Builder.Default
     private List<V> records = List.of();
 
+    public PageResult() {
+        this.size = 10L;
+        this.records = List.of();
+    }
+
     public PageResult(long total, List<V> records) {
+        this.size = 10L;
         this.total = total;
-        this.records = records;
+        this.records = records != null ? records : List.of();
     }
 
     public PageResult(long current, long size) {
@@ -48,10 +52,9 @@ public class PageResult<V> {
     }
 
     public PageResult(long current, long size, long total) {
-        if (current > 1) {
-            this.current = current;
-        }
+        this.current = current;
         this.size = size;
         this.total = total;
+        this.records = List.of();
     }
 }

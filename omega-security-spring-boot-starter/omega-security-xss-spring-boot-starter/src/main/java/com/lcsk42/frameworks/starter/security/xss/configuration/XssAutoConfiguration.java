@@ -17,7 +17,8 @@ import org.springframework.context.annotation.Bean;
 @AutoConfiguration
 @ConditionalOnWebApplication
 @EnableConfigurationProperties(XssProperties.class)
-@ConditionalOnProperty(prefix = XssProperties.PREFIX, name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = XssProperties.PREFIX, name = "enabled", havingValue = "true",
+        matchIfMissing = true)
 public class XssAutoConfiguration {
 
     /**

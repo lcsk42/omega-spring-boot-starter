@@ -112,29 +112,61 @@ public class SftpFileService implements FileService {
             return channelSftp;
         }
 
-        String endpoint = properties.getEndpoint();
-        String[] split = StringUtils.split(endpoint, StringConstant.COLON);
-
-        String hostname = split[0];
-        int port = StringUtils.isNumeric(split[1]) ? Integer.parseInt(split[1]) : 22;
+        String[] endpoint = parseEndpoint(properties.getEndpoint());
+        String hostname = endpoint[0];
+        int port = Integer.parseInt(endpoint[1]);
         JSch jsch = new JSch();
+        Session newSession = null;
+        Channel channel = null;
         try {
-            Session session = jsch.getSession(properties.getAccessKeyId(), hostname, port);
-            session.setPassword(properties.getAccessKeySecret());
+            // 清理旧连接，避免反复重连导致会话泄漏
+            if (channelSftp != null) {
+                channelSftp.disconnect();
+            }
+            newSession = jsch.getSession(properties.getAccessKeyId(), hostname, port);
+            newSession.setPassword(properties.getAccessKeySecret());
             Properties config = new Properties();
             config.put("StrictHostKeyChecking", "no");
-            session.setConfig(config);
-            session.setTimeout(60_000);
-            session.connect();
+            newSession.setConfig(config);
+            newSession.setTimeout(60_000);
+            newSession.connect();
 
-            Channel channel = session.openChannel("sftp");
+            channel = newSession.openChannel("sftp");
             channel.connect();
             return (ChannelSftp) channel;
         } catch (Exception e) {
+            if (channel != null) {
+                channel.disconnect();
+            }
+            if (newSession != null) {
+                newSession.disconnect();
+            }
             throw new ServiceException(
                     "Connection to FTP server failed: %s@%s:%s"
-                            .formatted(properties.getAccessKeyId(), hostname, port));
+                            .formatted(properties.getAccessKeyId(), hostname, port),
+                    e,
+                    com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode.SERVICE_ERROR);
         }
+    }
+
+    /**
+     * 解析 endpoint（支持 host、host:port、host:非数字端口回退 22）
+     *
+     * @return [host, port]
+     */
+    static String[] parseEndpoint(String endpoint) {
+        if (StringUtils.isBlank(endpoint)) {
+            throw new ServiceException("SFTP endpoint must not be blank");
+        }
+        String trimmed = endpoint.trim();
+        int firstColon = trimmed.indexOf(StringConstant.COLON);
+        int lastColon = trimmed.lastIndexOf(StringConstant.COLON);
+        if (firstColon > 0 && firstColon == lastColon && lastColon < trimmed.length() - 1) {
+            String host = trimmed.substring(0, lastColon);
+            String portPart = trimmed.substring(lastColon + 1);
+            return new String[] {host, StringUtils.isNumeric(portPart) ? portPart : "22"};
+        }
+        return new String[] {trimmed, "22"};
     }
 
     private boolean isDirectoryExist(String directoryPath) {

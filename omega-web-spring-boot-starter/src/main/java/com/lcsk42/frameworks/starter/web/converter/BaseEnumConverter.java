@@ -10,7 +10,7 @@ import java.util.Map;
 /**
  * BaseEnum 参数转换器
  */
-public class BaseEnumConverter<T extends BaseEnum<T>> implements Converter<String, T> {
+public class BaseEnumConverter<T extends BaseEnum<?>> implements Converter<String, T> {
 
     private final Map<String, T> enumMap = new HashMap<>();
 

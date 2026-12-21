@@ -70,6 +70,12 @@ public class TokenValidateGlobalFilter implements GlobalFilter {
         // 忽略文档相关接口
         if (Stream.of(
                 "/",
+                "/doc.html",
+                "/favicon.ico",
+                "/swagger-ui.html",
+                "/swagger-ui/**",
+                "/v3/api-docs/**",
+                "/webjars/**",
                 "/*/doc/**",
                 "/*/v2/api-docs/**",
                 "/*/v3/api-docs/**",

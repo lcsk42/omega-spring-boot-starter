@@ -30,6 +30,8 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
 
     private final XssProperties xssProperties;
 
+    private final Charset charset;
+
     private String body = StringUtils.EMPTY;
 
     private static final String HTML_MARK = "(<[^<]*?>)|(<[\\s]*?/[^<]*?>)|(<[^<]*?/[\\s]*?>)";
@@ -38,6 +40,9 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
             throws IOException {
         super(request);
         this.xssProperties = xssProperties;
+        String charsetName = StringUtils.defaultIfBlank(request.getCharacterEncoding(),
+                StandardCharsets.UTF_8.name());
+        this.charset = Charset.forName(charsetName);
 
         if (StringUtils.equalsAnyIgnoreCase(
                 request.getMethod().toUpperCase(),
@@ -45,9 +50,7 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
                 HttpMethod.POST.name(),
                 HttpMethod.PATCH.name(),
                 HttpMethod.PUT.name())) {
-            String charset = StringUtils.defaultIfBlank(request.getCharacterEncoding(),
-                    StandardCharsets.UTF_8.name());
-            body = IOUtils.toString(request.getInputStream(), Charset.forName(charset));
+            body = IOUtils.toString(request.getInputStream(), this.charset);
             if (StringUtils.isBlank(body)) {
                 return;
             }
@@ -62,7 +65,7 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
 
     @Override
     public ServletInputStream getInputStream() {
-        return getServletInputStream(body);
+        return getServletInputStream(body, charset);
     }
 
     @Override
@@ -123,7 +126,12 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
     }
 
     static ServletInputStream getServletInputStream(String body) {
-        final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(body.getBytes());
+        return getServletInputStream(body, StandardCharsets.UTF_8);
+    }
+
+    static ServletInputStream getServletInputStream(String body, Charset charset) {
+        final ByteArrayInputStream byteArrayInputStream =
+                new ByteArrayInputStream(body.getBytes(charset));
         return new ServletInputStream() {
             @Override
             public int read() {
@@ -137,7 +145,7 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
 
             @Override
             public boolean isReady() {
-                return false;
+                return true;
             }
 
             @Override

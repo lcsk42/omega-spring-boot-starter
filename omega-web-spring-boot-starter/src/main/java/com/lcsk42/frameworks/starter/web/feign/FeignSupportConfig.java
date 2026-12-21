@@ -7,16 +7,14 @@ import feign.codec.Decoder;
 import feign.optionals.OptionalDecoder;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.autoconfigure.http.HttpMessageConverters;
-import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.cloud.openfeign.support.HttpMessageConverterCustomizer;
 import org.springframework.cloud.openfeign.support.ResponseEntityDecoder;
 import org.springframework.cloud.openfeign.support.SpringDecoder;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.web.client.RestTemplate;
@@ -27,10 +25,26 @@ import org.springframework.web.servlet.DispatcherServlet;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Slf4j
 @RequiredArgsConstructor
 public class FeignSupportConfig {
+
+    /**
+     * 不应转发给下游服务的逐跳请求头
+     */
+    private static final Set<String> HOP_BY_HOP_HEADERS = Set.of(
+            "host",
+            "content-length",
+            "transfer-encoding",
+            "connection",
+            "keep-alive",
+            "te",
+            "trailer",
+            "upgrade",
+            "proxy-authenticate",
+            "proxy-authorization");
 
     // 用于创建 HttpMessageConverters 的工厂
     private final ObjectFactory<HttpMessageConverters> messageConverters;
@@ -86,17 +100,23 @@ public class FeignSupportConfig {
     }
 
     /**
-     * 向 Spring 应用上下文中注册 DispatcherServlet。
-     * 这对于处理传入的 HTTP 请求是必要的。
-     *
-     * @param servlet 要注册的 DispatcherServlet 实例
-     * @return DispatcherServlet 的 ServletRegistrationBean
+     * 让 DispatcherServlet 的线程上下文可继承，便于 TTL 在异步线程中传递。
+     * <p>
+     * 不再重复注册 DispatcherServlet，避免与 Spring Boot 默认的
+     * DispatcherServletRegistrationBean 冲突。
+     * </p>
      */
     @Bean
-    public ServletRegistrationBean<DispatcherServlet> dispatcherRegistration(
-            DispatcherServlet servlet) {
-        servlet.setThreadContextInheritable(true);
-        return new ServletRegistrationBean<>(servlet, "/**");
+    public static BeanPostProcessor dispatcherServletThreadContextPostProcessor() {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String beanName) {
+                if (bean instanceof DispatcherServlet servlet) {
+                    servlet.setThreadContextInheritable(true);
+                }
+                return bean;
+            }
+        };
     }
 
     /**
@@ -116,8 +136,7 @@ public class FeignSupportConfig {
                     Enumeration<String> headerNames = request.getHeaderNames();
                     while (headerNames.hasMoreElements()) {
                         String name = headerNames.nextElement();
-                        if (!StringUtils.equalsIgnoreCase(HttpHeaders.CONTENT_LENGTH,
-                                name)) {
+                        if (!HOP_BY_HOP_HEADERS.contains(name.toLowerCase())) {
                             template.header(name, request.getHeader(name));
                         }
                     }

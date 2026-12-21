@@ -6,7 +6,7 @@ import com.lcsk42.frameworks.starter.crypto.core.util.CryptoUtil;
 
 public class AesProcessor extends AbstractCryptoProcessor {
 
-    protected AesProcessor(CryptoContext context) {
+    public AesProcessor(CryptoContext context) {
         super(context);
     }
 

@@ -105,17 +105,19 @@ public class LogRequest {
             this.address = IpUtil.getIpv4Address(this.ip);
         }
 
-        if (this.headers == null) {
-            return;
-        }
-
         if (LogUtil.contains(includes, Include.BROWSER, Include.OS)) {
-            String userAgentString = this.headers.entrySet()
-                    .stream()
-                    .filter(h -> HttpHeaders.USER_AGENT.equalsIgnoreCase(h.getKey()))
-                    .map(Map.Entry::getValue)
-                    .findFirst()
-                    .orElse(null);
+            String userAgentString = null;
+            if (this.headers != null) {
+                userAgentString = this.headers.entrySet()
+                        .stream()
+                        .filter(h -> HttpHeaders.USER_AGENT.equalsIgnoreCase(h.getKey()))
+                        .map(Map.Entry::getValue)
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (StringUtils.isBlank(userAgentString)) {
+                userAgentString = request.getHeader(HttpHeaders.USER_AGENT);
+            }
             if (StringUtils.isBlank(userAgentString)) {
                 return;
             }

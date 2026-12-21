@@ -107,7 +107,7 @@ public class ApplicationContextHolder implements BeanFactoryPostProcessor, Appli
      */
     public static String getProperty(String key, String defaultValue) {
         if (null == applicationContext) {
-            return null;
+            return defaultValue;
         }
         return applicationContext.getEnvironment().getProperty(key, defaultValue);
     }
@@ -123,7 +123,7 @@ public class ApplicationContextHolder implements BeanFactoryPostProcessor, Appli
      */
     public static <T> T getProperty(String key, Class<T> targetType, T defaultValue) {
         if (null == applicationContext) {
-            return null;
+            return defaultValue;
         }
         return applicationContext.getEnvironment().getProperty(key, targetType, defaultValue);
     }

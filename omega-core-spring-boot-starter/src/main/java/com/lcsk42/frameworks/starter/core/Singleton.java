@@ -44,11 +44,7 @@ public final class Singleton {
      */
     @SuppressWarnings("unchecked")
     public static <T> T get(String key, Supplier<T> supplier) {
-        Object result = SINGLE_OBJECT_POOL.get(key);
-        if (result == null && (result = supplier.get()) != null) {
-            SINGLE_OBJECT_POOL.put(key, result);
-        }
-        return result != null ? (T) result : null;
+        return (T) SINGLE_OBJECT_POOL.computeIfAbsent(key, k -> supplier.get());
     }
 
     /**

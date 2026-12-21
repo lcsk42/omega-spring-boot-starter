@@ -15,8 +15,10 @@ import java.util.List;
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WebSocketUtil {
-    private static final WebSocketSessionService SESSION_SERVICE =
-            ApplicationContextHolder.getBean(WebSocketSessionService.class);
+
+    private static WebSocketSessionService getSessionService() {
+        return ApplicationContextHolder.getBean(WebSocketSessionService.class);
+    }
 
     /**
      * 发送消息
@@ -25,7 +27,7 @@ public final class WebSocketUtil {
      * @param message 消息内容
      */
     public static void sendMessage(String clientId, String message) {
-        WebSocketSession session = SESSION_SERVICE.get(clientId);
+        WebSocketSession session = getSessionService().get(clientId);
         sendMessage(session, message);
     }
 
@@ -46,7 +48,7 @@ public final class WebSocketUtil {
      * @param message 消息内容
      */
     public static void sendMessage(List<String> clientIds, String message) {
-        SESSION_SERVICE.listAllSessionIds()
+        getSessionService().listAllSessionIds()
                 .parallelStream()
                 .filter(clientIds::contains)
                 .forEach(sessionId -> sendMessage(sessionId, message));
@@ -58,7 +60,7 @@ public final class WebSocketUtil {
      * @param message 消息内容
      */
     public static void sendMessage(String message) {
-        SESSION_SERVICE.listAll()
+        getSessionService().listAll()
                 .parallelStream()
                 .forEach(session -> sendMessage(session, message));
     }

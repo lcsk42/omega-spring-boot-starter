@@ -185,8 +185,7 @@ public class StringRedisTemplateProxy implements DistributedCache {
         }
         Boolean result = stringRedisTemplate.execute(script,
                 List.copyOf(keys),
-                redisProperties.getTimeout().toNanos(),
-                TimeUnit.NANOSECONDS);
+                redisProperties.getTimeout().toNanos());
         return BooleanUtils.isTrue(result);
     }
 
@@ -228,7 +227,7 @@ public class StringRedisTemplateProxy implements DistributedCache {
 
     @Override
     public long ttl(String key) {
-        return Optional.ofNullable(stringRedisTemplate.getExpire(key))
+        return Optional.ofNullable(stringRedisTemplate.getExpire(key, TimeUnit.MILLISECONDS))
                 .orElse(NumberUtils.LONG_ZERO);
     }
 

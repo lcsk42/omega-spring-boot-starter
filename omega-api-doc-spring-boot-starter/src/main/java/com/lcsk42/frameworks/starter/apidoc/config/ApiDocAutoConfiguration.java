@@ -33,7 +33,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.http.CacheControl;
-import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -46,7 +45,6 @@ import java.util.concurrent.TimeUnit;
  * API 文档自动配置
  */
 @Slf4j
-@EnableWebMvc
 @RequiredArgsConstructor
 @AutoConfiguration(before = SpringDocConfiguration.class)
 @EnableConfigurationProperties({ApiDocProperties.class})
@@ -112,8 +110,7 @@ public class ApiDocAutoConfiguration implements WebMvcConfigurer {
             Map<String, SecurityScheme> securitySchemeMap = components.getSecuritySchemes();
             if (MapUtils.isNotEmpty(securitySchemeMap)) {
                 SecurityRequirement securityRequirement = new SecurityRequirement();
-                securitySchemeMap.values().stream().map(SecurityScheme::getName)
-                        .forEach(securityRequirement::addList);
+                securitySchemeMap.keySet().forEach(securityRequirement::addList);
                 openApi.addSecurityItem(securityRequirement);
             }
         }

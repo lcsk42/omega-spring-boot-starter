@@ -12,9 +12,9 @@ public final class RocketMQNamingUtils {
     private static final String BASE_PATTERN = "^[a-z]+([-_][a-z]+)*$";
     private static final Pattern BASE_PATTERN_COMPILED = Pattern.compile(BASE_PATTERN);
 
-    // 完整命名正则表达式
+    // 完整命名正则表达式（允许 2 段或 3 段业务名，兼容 buildTopicName 的 2 段格式）
     private static final String FULL_PATTERN =
-            "^[a-z]+([-][a-z]+)*_[a-z]+([-][a-z]+)*_[a-z]+([-][a-z]+)*_(topic|tag|pg|cg)$";
+            "^[a-z]+([-_][a-z]+)*_[a-z]+([-_][a-z]+)*(_[a-z]+([-_][a-z]+)*)?_(topic|tag|pg|cg)$";
     private static final Pattern FULL_PATTERN_COMPILED = Pattern.compile(FULL_PATTERN);
 
     // 后缀常量
@@ -126,7 +126,8 @@ public final class RocketMQNamingUtils {
     private static void validateBaseName(String name, String fieldName) {
         if (!isValidBaseName(name)) {
             throw new IllegalArgumentException(
-                    String.format("%s '%s' 不符合规范，只能包含小写字母和连字符(-)，且不能以连字符开头或结尾", fieldName, name));
+                    String.format("%s '%s' 不符合规范，只能包含小写字母和连字符(-)/下划线(_)，且不能以连字符或下划线开头或结尾",
+                            fieldName, name));
         }
     }
 }

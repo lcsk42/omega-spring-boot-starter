@@ -1,6 +1,6 @@
 package com.lcsk42.frameworks.starter.mq.rocket.producer;
 
-import com.alibaba.fastjson2.JSON;
+import com.lcsk42.frameworks.starter.mq.rocket.enums.DelayLevel;
 import com.lcsk42.frameworks.starter.mq.rocket.model.BaseSendExtendParam;
 import com.lcsk42.frameworks.starter.mq.rocket.model.MessageWrapper;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +17,11 @@ import java.util.UUID;
 @Slf4j
 @RequiredArgsConstructor
 public abstract class AbstractCommonSendProducerTemplate<T> {
+
+    /**
+     * 默认发送超时时间（毫秒）
+     */
+    protected static final long DEFAULT_SEND_TIMEOUT = 3000L;
 
     // RocketMQ 模板，用于发送消息
     private final RocketMQTemplate rocketMQTemplate;
@@ -53,7 +58,7 @@ public abstract class AbstractCommonSendProducerTemplate<T> {
                         : requestParam.getKeys();
         return MessageBuilder
                 // 消息体：包含keys和消息事件对象
-                .withPayload(MessageWrapper.of(requestParam.getKeys(), messageSendEvent))
+                .withPayload(MessageWrapper.of(keys, messageSendEvent))
                 // 设置消息头：消息的keys
                 .setHeader(MessageConst.PROPERTY_KEYS, keys)
                 // 设置消息头：消息的tag
@@ -77,11 +82,17 @@ public abstract class AbstractCommonSendProducerTemplate<T> {
                 destinationBuilder.append(":").append(baseSendExtendParam.getTag());
             }
 
+            long timeout = baseSendExtendParam.getTimeout() != null
+                    ? baseSendExtendParam.getTimeout()
+                    : DEFAULT_SEND_TIMEOUT;
+            DelayLevel delayLevel = baseSendExtendParam.getDelayLevel() != null
+                    ? baseSendExtendParam.getDelayLevel()
+                    : DelayLevel.LEVEL_0S;
             // 同步发送消息
             sendResult = rocketMQTemplate.syncSend(destinationBuilder.toString(),
                     buildMessage(messageSendEvent, baseSendExtendParam),
-                    baseSendExtendParam.getTimeout(),
-                    baseSendExtendParam.getDelayLevel().getLevel());
+                    timeout,
+                    delayLevel.getLevel());
 
             // 记录发送成功的日志
             log.info("[{}] SendStatus：{}，MessageId：{}，MessageKeys：{}",
@@ -91,8 +102,7 @@ public abstract class AbstractCommonSendProducerTemplate<T> {
         } catch (Throwable ex) {
             // 记录发送失败的日志
             log.error("[{}] Message sending failed, message body：{}",
-                    baseSendExtendParam.getEventName(),
-                    JSON.toJSONString(messageSendEvent), ex);
+                    baseSendExtendParam.getEventName(), messageSendEvent, ex);
             throw ex;
         }
         return sendResult;

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.annotation.JacksonStdImpl;
 import com.fasterxml.jackson.databind.ser.std.NumberSerializer;
 
 import java.io.IOException;
+import java.math.BigInteger;
 
 /**
  * 大数值序列化器
@@ -37,10 +38,19 @@ public class BigNumberSerializer extends NumberSerializer {
     @Override
     public void serialize(Number value, JsonGenerator jsonGenerator, SerializerProvider provider)
             throws IOException {
-        if (value.longValue() > MIN_SAFE_INTEGER && value.longValue() < MAX_SAFE_INTEGER) {
+        if (isSafeNumber(value)) {
             super.serialize(value, jsonGenerator, provider);
         } else {
             jsonGenerator.writeString(value.toString());
         }
+    }
+
+    private boolean isSafeNumber(Number value) {
+        if (value instanceof BigInteger bigInteger) {
+            return bigInteger.compareTo(BigInteger.valueOf(MIN_SAFE_INTEGER)) >= 0
+                    && bigInteger.compareTo(BigInteger.valueOf(MAX_SAFE_INTEGER)) <= 0;
+        }
+        long longValue = value.longValue();
+        return longValue >= MIN_SAFE_INTEGER && longValue <= MAX_SAFE_INTEGER;
     }
 }

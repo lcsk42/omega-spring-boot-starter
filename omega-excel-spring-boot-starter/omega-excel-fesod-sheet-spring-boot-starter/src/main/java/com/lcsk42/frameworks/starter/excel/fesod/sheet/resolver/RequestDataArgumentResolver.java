@@ -23,7 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.multipart.MultipartRequest;
 
 import java.io.InputStream;
-import java.util.List;
+import java.util.Collection;
 
 public class RequestDataArgumentResolver implements HandlerMethodArgumentResolver {
 
@@ -37,25 +37,32 @@ public class RequestDataArgumentResolver implements HandlerMethodArgumentResolve
             @Nullable ModelAndViewContainer mavContainer, @NonNull NativeWebRequest webRequest,
             @Nullable WebDataBinderFactory binderFactory) throws Exception {
         Class<?> parameterType = parameter.getParameterType();
-        if (!parameterType.isAssignableFrom(List.class)) {
+        if (!Collection.class.isAssignableFrom(parameterType)) {
             throw new IllegalArgumentException(
-                    "Excel upload request resolver error, @RequestExcelData parameter is not List "
+                    "Excel upload request resolver error, @RequestExcelData parameter is not List/Collection "
                             + parameterType);
         }
 
         RequestExcelData requestExcelData =
                 parameter.getParameterAnnotation(RequestExcelData.class);
-        assert requestExcelData != null;
+        if (requestExcelData == null) {
+            throw new IllegalArgumentException("@RequestExcelData annotation is missing");
+        }
         Class<? extends ListAnalysisEventListener<?>> readListenerClass =
                 requestExcelData.readListener();
         ListAnalysisEventListener<?> readListener = BeanUtils.instantiateClass(readListenerClass);
 
         HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
-        assert request != null;
+        if (request == null) {
+            throw new IllegalStateException("HttpServletRequest is unavailable");
+        }
         InputStream inputStream;
         if (request instanceof MultipartRequest) {
             MultipartFile file = ((MultipartRequest) request).getFile(requestExcelData.fileName());
-            assert file != null;
+            if (file == null) {
+                throw new IllegalArgumentException(
+                        "Excel upload file not found: " + requestExcelData.fileName());
+            }
             inputStream = file.getInputStream();
         } else {
             inputStream = request.getInputStream();
@@ -79,12 +86,12 @@ public class RequestDataArgumentResolver implements HandlerMethodArgumentResolve
                 .doRead();
 
         // 校验失败的数据处理 交给 BindResult
-        assert binderFactory != null;
-        WebDataBinder dataBinder =
-                binderFactory.createBinder(webRequest, readListener.listErrors(), "excel");
-        assert mavContainer != null;
-        ModelMap model = mavContainer.getModel();
-        model.put(BindingResult.MODEL_KEY_PREFIX + "excel", dataBinder.getBindingResult());
+        if (binderFactory != null && mavContainer != null) {
+            WebDataBinder dataBinder =
+                    binderFactory.createBinder(webRequest, readListener.listErrors(), "excel");
+            ModelMap model = mavContainer.getModel();
+            model.put(BindingResult.MODEL_KEY_PREFIX + "excel", dataBinder.getBindingResult());
+        }
 
         return readListener.listData();
     }

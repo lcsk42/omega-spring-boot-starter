@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.module.SimpleDeserializers;
 import com.fasterxml.jackson.databind.type.ClassKey;
+import com.lcsk42.frameworks.starter.convention.enums.BaseEnum;
 
 /**
  * 反序列化器包装类（重写 Jackson 反序列化枚举方法，参阅：FasterXML/jackson-databind#2842）
@@ -27,6 +28,7 @@ import com.fasterxml.jackson.databind.type.ClassKey;
  */
 public class SimpleDeserializersWrapper extends SimpleDeserializers {
 
+    @SuppressWarnings("unchecked")
     @Override
     public JsonDeserializer<?> findEnumDeserializer(Class<?> type, DeserializationConfig config,
             BeanDescription beanDesc) throws JsonMappingException {
@@ -38,6 +40,10 @@ public class SimpleDeserializersWrapper extends SimpleDeserializers {
         for (Class<?> typeInterface : type.getInterfaces()) {
             deser = this._classMappings.get(new ClassKey(typeInterface));
             if (deser != null) {
+                // 为具体枚举类型创建专用反序列化器，支持集合/顶层枚举等场景
+                if (deser instanceof BaseEnumDeserializer) {
+                    return new BaseEnumDeserializer((Class<? extends BaseEnum>) type);
+                }
                 return deser;
             }
         }

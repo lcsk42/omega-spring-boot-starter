@@ -5,7 +5,7 @@ import com.lcsk42.frameworks.starter.crypto.core.processor.AbstractCryptoProcess
 import com.lcsk42.frameworks.starter.crypto.core.util.CryptoUtil;
 
 public class Base64Processor extends AbstractCryptoProcessor {
-    protected Base64Processor(CryptoContext context) {
+    public Base64Processor(CryptoContext context) {
         super(context);
     }
 

@@ -234,7 +234,7 @@ public final class MailUtil {
      * @param addresses 多个联系人，如果为空返回null
      * @return 联系人列表
      */
-    private static List<String> splitAddress(String addresses) {
+    static List<String> splitAddress(String addresses) {
         if (StringUtils.isBlank(addresses)) {
             return List.of();
         }

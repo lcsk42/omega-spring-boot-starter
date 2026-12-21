@@ -20,16 +20,14 @@ import java.util.Objects;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class JacksonUtil {
-    private static final ObjectMapper OBJECT_MAPPER =
-            ApplicationContextHolder.getBean(ObjectMapper.class);
 
     /**
-     * 获取 Jackson 对象映射器
+     * 获取 Jackson 对象映射器（延迟从 Spring 容器获取，避免类初始化时机问题）
      *
      * @return {@link ObjectMapper} Jackson 对象映射器
      */
     public static ObjectMapper getObjectMapper() {
-        return OBJECT_MAPPER;
+        return ApplicationContextHolder.getBean(ObjectMapper.class);
     }
 
     /**
@@ -47,7 +45,7 @@ public final class JacksonUtil {
             if (object instanceof String string) {
                 return string;
             } else {
-                return OBJECT_MAPPER.writeValueAsString(object);
+                return getObjectMapper().writeValueAsString(object);
             }
         } catch (JsonProcessingException e) {
             throw new JSONException(e.toString());
@@ -67,7 +65,7 @@ public final class JacksonUtil {
             return null;
         }
         try {
-            return OBJECT_MAPPER.readValue(json, OBJECT_MAPPER.constructType(type));
+            return getObjectMapper().readValue(json, getObjectMapper().constructType(type));
         } catch (JsonProcessingException e) {
             throw new JSONException(e.toString());
         }
@@ -86,7 +84,7 @@ public final class JacksonUtil {
             return null;
         }
         try {
-            return OBJECT_MAPPER.readValue(json, clazz);
+            return getObjectMapper().readValue(json, clazz);
         } catch (JsonProcessingException e) {
             throw new JSONException(e.toString());
         }
@@ -105,7 +103,7 @@ public final class JacksonUtil {
             return null;
         }
         try {
-            return OBJECT_MAPPER.readValue(json, typeReference);
+            return getObjectMapper().readValue(json, typeReference);
         } catch (JsonProcessingException e) {
             throw new JSONException(e.toString());
         }
@@ -122,7 +120,7 @@ public final class JacksonUtil {
             return false;
         }
         try {
-            OBJECT_MAPPER.readTree(json);
+            getObjectMapper().readTree(json);
             return true;
         } catch (JsonProcessingException ignore) {
             // 忽略异常
@@ -141,7 +139,7 @@ public final class JacksonUtil {
             return false;
         }
         try {
-            JsonNode node = OBJECT_MAPPER.readTree(json);
+            JsonNode node = getObjectMapper().readTree(json);
             return node.isArray();
         } catch (JsonProcessingException ignore) {
             // 忽略异常
@@ -162,10 +160,11 @@ public final class JacksonUtil {
         }
         try {
             if (object instanceof String) {
-                return OBJECT_MAPPER.writerWithDefaultPrettyPrinter()
-                        .writeValueAsString(OBJECT_MAPPER.readTree(object.toString()));
+                return getObjectMapper().writerWithDefaultPrettyPrinter()
+                        .writeValueAsString(getObjectMapper().readTree(object.toString()));
             } else {
-                return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(object);
+                return getObjectMapper().writerWithDefaultPrettyPrinter()
+                        .writeValueAsString(object);
             }
         } catch (JsonProcessingException e) {
             throw new JSONException(e.toString());
@@ -185,7 +184,7 @@ public final class JacksonUtil {
             return Collections.emptyList();
         }
         try {
-            return OBJECT_MAPPER.readTree(json).findValuesAsText(fieldName);
+            return getObjectMapper().readTree(json).findValuesAsText(fieldName);
         } catch (JsonProcessingException e) {
             throw new JSONException(e.toString());
         }
@@ -212,7 +211,7 @@ public final class JacksonUtil {
     public static JsonNode toTree(String json) {
         if (StringUtils.isNoneBlank(json)) {
             try {
-                return OBJECT_MAPPER.readTree(json);
+                return getObjectMapper().readTree(json);
             } catch (JsonProcessingException e) {
                 throw new JSONException(e.toString());
             }
@@ -231,7 +230,7 @@ public final class JacksonUtil {
         if (Objects.isNull(object) || Objects.isNull(type)) {
             return null;
         }
-        return OBJECT_MAPPER.convertValue(object, OBJECT_MAPPER.constructType(type));
+        return getObjectMapper().convertValue(object, getObjectMapper().constructType(type));
     }
 
     /**
@@ -245,7 +244,7 @@ public final class JacksonUtil {
         if (Objects.isNull(object) || Objects.isNull(clazz)) {
             return null;
         }
-        return OBJECT_MAPPER.convertValue(object, clazz);
+        return getObjectMapper().convertValue(object, clazz);
     }
 
     /**
@@ -259,6 +258,6 @@ public final class JacksonUtil {
         if (Objects.isNull(object) || Objects.isNull(typeReference)) {
             return null;
         }
-        return OBJECT_MAPPER.convertValue(object, typeReference);
+        return getObjectMapper().convertValue(object, typeReference);
     }
 }

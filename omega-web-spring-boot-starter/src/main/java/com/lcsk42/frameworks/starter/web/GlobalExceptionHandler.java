@@ -1,15 +1,16 @@
 package com.lcsk42.frameworks.starter.web;
 
+import com.lcsk42.frameworks.starter.convention.enums.ErrorSourceEnum;
 import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.convention.exception.AbstractException;
 import com.lcsk42.frameworks.starter.convention.model.response.Result;
 import com.lcsk42.frameworks.starter.core.constant.HttpHeaderConstant;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -33,7 +34,6 @@ public class GlobalExceptionHandler {
     /**
      * 处理参数校验异常（如来自 @Valid 注解的异常）。 用于捕获客户端传递无效方法参数相关的错误。
      */
-    @SneakyThrows
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(value = MethodArgumentNotValidException.class)
     public Result<Map<String, List<String>>> validExceptionHandler(HttpServletRequest request,
@@ -63,23 +63,38 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * 处理应用程序内抛出的异常（即 AbstractException）。 用于处理应用程序特定的异常，包括自定义错误处理。
+     * 处理应用程序内抛出的异常（即 AbstractException）。 根据错误来源映射对应的 HTTP 状态码。
      */
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
     @ExceptionHandler(value = {AbstractException.class})
-    public Result<Void> abstractException(HttpServletRequest request, AbstractException ex) {
+    public ResponseEntity<Result<Void>> abstractException(HttpServletRequest request,
+            AbstractException ex) {
+        HttpStatus status = resolveStatus(ex);
         // 记录错误详情（包含异常原因，如果存在）
         if (ex.getCause() != null) {
             log.error(ERROR_LOG_TEMPLATE, request.getMethod(), request.getRequestURL().toString(),
                     ex, ex.getCause());
-            return Result.fail(ex);
+            return ResponseEntity.status(status)
+                    .body(Result.fail(ex).withRequestId(getRequestId(request)));
         }
         // 记录不包含原因的异常详情
         if (log.isErrorEnabled()) {
             log.error(ERROR_LOG_TEMPLATE, request.getMethod(), request.getRequestURL().toString(),
                     ex.toString());
         }
-        return Result.fail(ex).withRequestId(getRequestId(request));
+        return ResponseEntity.status(status)
+                .body(Result.fail(ex).withRequestId(getRequestId(request)));
+    }
+
+    private HttpStatus resolveStatus(AbstractException ex) {
+        ErrorSourceEnum source = ex.getErrorSourceEnum();
+        if (source == null) {
+            return HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+        return switch (source) {
+            case CLIENT -> HttpStatus.BAD_REQUEST;
+            case REMOTE -> HttpStatus.SERVICE_UNAVAILABLE;
+            case SERVICE -> HttpStatus.INTERNAL_SERVER_ERROR;
+        };
     }
 
     /**

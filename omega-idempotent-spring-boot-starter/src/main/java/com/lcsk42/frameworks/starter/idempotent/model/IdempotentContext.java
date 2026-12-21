@@ -1,10 +1,10 @@
 package com.lcsk42.frameworks.starter.idempotent.model;
 
-import com.google.common.collect.Maps;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.commons.collections4.MapUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -33,7 +33,7 @@ public final class IdempotentContext {
     public static void put(String key, Object val) {
         Map<String, Object> context = getMap();
         if (MapUtils.isEmpty(context)) {
-            context = Maps.newHashMap();
+            context = new HashMap<>();
         }
         context.put(key, val);
         putContext(context);

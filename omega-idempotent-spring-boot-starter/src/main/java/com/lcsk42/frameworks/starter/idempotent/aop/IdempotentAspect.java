@@ -1,6 +1,7 @@
 package com.lcsk42.frameworks.starter.idempotent.aop;
 
 import com.lcsk42.frameworks.starter.idempotent.annotation.Idempotent;
+import com.lcsk42.frameworks.starter.idempotent.exception.IdempotentException;
 import com.lcsk42.frameworks.starter.idempotent.exception.RepeatConsumptionException;
 import com.lcsk42.frameworks.starter.idempotent.handler.IdempotentExecuteHandler;
 import com.lcsk42.frameworks.starter.idempotent.handler.IdempotentExecuteHandlerFactory;
@@ -10,6 +11,8 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.core.annotation.AnnotationUtils;
 
 import java.lang.reflect.Method;
 
@@ -31,6 +34,11 @@ public class IdempotentAspect {
         Idempotent idempotent = getIdempotent(joinPoint);
         IdempotentExecuteHandler instance =
                 IdempotentExecuteHandlerFactory.getInstance(idempotent.scene(), idempotent.type());
+        if (instance == null) {
+            throw new IdempotentException(
+                    "Unsupported idempotent scene/type: " + idempotent.scene() + "/"
+                            + idempotent.type());
+        }
         Object resultObj;
         try {
             instance.execute(joinPoint, idempotent);
@@ -54,13 +62,20 @@ public class IdempotentAspect {
         return resultObj;
     }
 
-    public static Idempotent getIdempotent(ProceedingJoinPoint joinPoint)
-            throws NoSuchMethodException {
+    public static Idempotent getIdempotent(ProceedingJoinPoint joinPoint) {
         MethodSignature methodSignature = (MethodSignature) joinPoint.getSignature();
-        Method targetMethod = joinPoint.getTarget()
-                .getClass()
-                .getDeclaredMethod(methodSignature.getName(),
-                        methodSignature.getMethod().getParameterTypes());
-        return targetMethod.getAnnotation(Idempotent.class);
+        Method method = methodSignature.getMethod();
+        Class<?> targetClass = joinPoint.getTarget() != null ? joinPoint.getTarget().getClass()
+                : method.getDeclaringClass();
+        Method targetMethod = AopUtils.getMostSpecificMethod(method, targetClass);
+        Idempotent idempotent = AnnotationUtils.findAnnotation(targetMethod, Idempotent.class);
+        if (idempotent == null) {
+            idempotent = AnnotationUtils.findAnnotation(method, Idempotent.class);
+        }
+        if (idempotent == null) {
+            throw new IdempotentException("Cannot find @Idempotent annotation on "
+                    + targetClass.getName() + "#" + method.getName());
+        }
+        return idempotent;
     }
 }

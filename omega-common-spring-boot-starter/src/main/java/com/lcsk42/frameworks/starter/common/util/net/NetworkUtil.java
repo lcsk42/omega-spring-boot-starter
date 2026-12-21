@@ -104,8 +104,17 @@ public final class NetworkUtil {
      * @return 是否为内网IP
      */
     public static boolean isInnerIP(String ipAddress) {
+        if (StringUtils.isBlank(ipAddress)) {
+            return false;
+        }
         boolean isInnerIp;
-        long ipNum = ipv4ToLong(ipAddress);
+        long ipNum;
+        try {
+            ipNum = ipv4ToLong(ipAddress);
+        } catch (IllegalArgumentException e) {
+            // 非 IPv4 地址（如 IPv6）不视为内网 IPv4
+            return false;
+        }
 
         long aBegin = ipv4ToLong("10.0.0.0");
         long aEnd = ipv4ToLong("10.255.255.255");
