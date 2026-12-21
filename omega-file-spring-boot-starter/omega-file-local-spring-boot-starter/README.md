@@ -23,7 +23,7 @@
 
 - Java 21
 - Spring Boot 3.3.x（项目基于 Spring Boot 3.3.13）
-- 需要 `omega-file-core-spring-boot-starter`（由本模块传递引入）
+- 需要 `omega-file-core-spring-boot-starter` 与 `omega-i18n-spring-boot-starter`（由本模块传递引入）
 - 目标目录需具备读写权限，且所在磁盘空间满足业务需求
 
 ## 引入依赖

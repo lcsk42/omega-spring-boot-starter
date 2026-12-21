@@ -40,7 +40,7 @@ Maven 坐标：`com.lcsk42:omega-excel-fesod-sheet-spring-boot-starter:1.0.0`。
 </dependency>
 ```
 
-本模块同时依赖 `omega-common-spring-boot-starter` 与 `omega-convention-spring-boot-starter`。
+本模块同时依赖 `omega-common-spring-boot-starter`、`omega-convention-spring-boot-starter` 与 `omega-i18n-spring-boot-starter`。
 
 ## 快速开始
 

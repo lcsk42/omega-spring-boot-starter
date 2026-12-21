@@ -8,7 +8,7 @@
 
 `omega-rate-limiter-spring-boot-starter` intercepts methods annotated with `@RateLimiter` or `@RateLimiters` using an AOP aspect and implements distributed rate limiting in Redis with Redisson's `RRateLimiter`. The auto-configuration class `RateLimiterAutoConfiguration` (`@AutoConfiguration(after = RedissonAutoConfiguration.class)`) is loaded automatically via `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and takes effect once the dependency is added.
 
-The module depends on `omega-cache-redisson-spring-boot-starter`, `omega-common-spring-boot-starter`, and `spring-boot-starter-aop`, and requires a reachable Redis plus a `RedissonClient` bean at runtime.
+The module depends on `omega-cache-redisson-spring-boot-starter`, `omega-common-spring-boot-starter`, `omega-i18n-spring-boot-starter`, and `spring-boot-starter-aop`, and requires a reachable Redis plus a `RedissonClient` bean at runtime.
 
 ## Features
 

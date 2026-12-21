@@ -28,7 +28,7 @@
 
 - Java 21
 - Spring Boot 3.3.x（项目基于 Spring Boot 3.3.13）
-- 依赖 `omega-common-spring-boot-starter` 与 `commons-io`（由本模块传递引入）
+- 依赖 `omega-common-spring-boot-starter`、`omega-i18n-spring-boot-starter` 与 `commons-io`（由本模块传递引入）
 
 ## 引入依赖
 

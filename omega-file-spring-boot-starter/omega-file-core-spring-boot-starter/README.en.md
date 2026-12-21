@@ -28,7 +28,7 @@ This module does not ship any storage implementation (`META-INF/services/com.lcs
 
 - Java 21
 - Spring Boot 3.3.x (the project is built against Spring Boot 3.3.13)
-- Depends on `omega-common-spring-boot-starter` and `commons-io` (brought in transitively)
+- Depends on `omega-common-spring-boot-starter`, `omega-i18n-spring-boot-starter`, and `commons-io` (brought in transitively)
 
 ## Installation
 

@@ -23,7 +23,7 @@
 
 - Java 21
 - Spring Boot 3.3.x（项目基于 Spring Boot 3.3.13）
-- 需要 `omega-file-core-spring-boot-starter`（由本模块传递引入）
+- 需要 `omega-file-core-spring-boot-starter` 与 `omega-i18n-spring-boot-starter`（由本模块传递引入）
 - 传递引入 `com.github.mwiede:jsch`
 - 可访问的 SFTP 服务器、有效账号密码以及对目标目录的读写权限
 

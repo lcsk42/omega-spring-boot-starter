@@ -4,6 +4,7 @@ import com.lcsk42.frameworks.starter.convention.errorcode.BaseErrorCode;
 import com.lcsk42.frameworks.starter.convention.exception.ClientException;
 import com.lcsk42.frameworks.starter.i18n.context.I18nTaskDecorator;
 import com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver;
+import com.lcsk42.frameworks.starter.i18n.core.OmegaMessageSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration;
@@ -35,6 +36,15 @@ class I18nAutoConfigurationTest {
                     .isEqualTo("Hello, Omega");
             assertThat(resolver.resolve(new ClientException(BaseErrorCode.CLIENT_ERROR),
                     Locale.SIMPLIFIED_CHINESE)).isEqualTo("客户端错误：请求参数或请求头无效");
+        });
+    }
+
+    @Test
+    void skipsImplicitDefaultMessagesBasenameWhenBundleDoesNotExist() {
+        runner.run(context -> {
+            OmegaMessageSource messageSource = context.getBean(OmegaMessageSource.class);
+            assertThat(messageSource.getBasenameSet()).doesNotContain("messages");
+            assertThat(messageSource.getBasenameSet()).contains("i18n/omega/test/messages");
         });
     }
 

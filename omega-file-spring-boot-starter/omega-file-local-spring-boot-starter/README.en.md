@@ -23,7 +23,7 @@ In this implementation, `bucketName` represents a local root directory: upload, 
 
 - Java 21
 - Spring Boot 3.3.x (the project is built against Spring Boot 3.3.13)
-- Requires `omega-file-core-spring-boot-starter` (pulled in transitively)
+- Requires `omega-file-core-spring-boot-starter` and `omega-i18n-spring-boot-starter` (pulled in transitively)
 - Read/write permission on the target directory and sufficient disk space
 
 ## Installation

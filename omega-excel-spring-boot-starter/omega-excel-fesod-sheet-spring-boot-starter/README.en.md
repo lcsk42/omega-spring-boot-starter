@@ -40,7 +40,7 @@ Maven coordinates: `com.lcsk42:omega-excel-fesod-sheet-spring-boot-starter:1.0.0
 </dependency>
 ```
 
-This module also depends on `omega-common-spring-boot-starter` and `omega-convention-spring-boot-starter`.
+This module also depends on `omega-common-spring-boot-starter`, `omega-convention-spring-boot-starter`, and `omega-i18n-spring-boot-starter`.
 
 ## Quick Start
 

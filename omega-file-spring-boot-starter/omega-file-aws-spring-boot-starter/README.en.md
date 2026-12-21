@@ -23,7 +23,7 @@ The implementation is registered through `META-INF/services/com.lcsk42.framework
 
 - Java 21
 - Spring Boot 3.3.x (the project is built against Spring Boot 3.3.13)
-- Requires `omega-file-core-spring-boot-starter` (pulled in transitively)
+- Requires `omega-file-core-spring-boot-starter` and `omega-i18n-spring-boot-starter` (pulled in transitively)
 - Brings in `software.amazon.awssdk:s3` transitively
 - A reachable S3 or S3-compatible endpoint and valid Access Key / Secret Key
 

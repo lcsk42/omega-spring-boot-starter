@@ -20,8 +20,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
@@ -39,6 +41,7 @@ import org.springframework.web.servlet.LocaleResolver;
  * Web 自动化配置类，用于设置通用的 web 相关 bean 和工具组件。
  */
 @Slf4j
+@AutoConfigureBefore(WebMvcAutoConfiguration.class)
 @PropertySource(value = "classpath:default-web.yml", factory = YamlPropertySourceFactory.class)
 public class WebAutoConfiguration {
 

@@ -28,5 +28,16 @@
             <artifactId>s3</artifactId>
             <scope>compile</scope>
         </dependency>
+
+        <dependency>
+            <groupId>com.lcsk42</groupId>
+            <artifactId>omega-i18n-spring-boot-starter</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.lcsk42</groupId>
+            <artifactId>omega-web-spring-boot-starter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

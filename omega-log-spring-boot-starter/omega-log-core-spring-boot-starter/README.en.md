@@ -29,7 +29,7 @@ This module **provides no auto-configuration** (there is no `AutoConfiguration.i
 
 - Java 21.
 - Spring Boot 3.3.x (Jakarta Servlet environment).
-- Depends on `jakarta.servlet-api`, `spring-web`, `spring-cloud-openfeign-core`, `uap-java`, `commons-io`, `transmittable-thread-local`, plus `omega-convention`, `omega-common`, and `omega-json-jackson` (all declared in this module's POM).
+- Depends on `jakarta.servlet-api`, `spring-web`, `spring-cloud-openfeign-core`, `uap-java`, `commons-io`, `transmittable-thread-local`, plus `omega-convention`, `omega-common`, `omega-json-jackson`, and `omega-i18n` (all declared in this module's POM).
 
 ## Installation
 

@@ -20,8 +20,11 @@ import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.support.AbstractApplicationContext;
 import org.springframework.core.env.Environment;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.util.StringUtils;
 
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -81,7 +84,7 @@ public class OmegaI18nAutoConfiguration {
         if (StringUtils.hasText(standardProperties.getBasename())) {
             for (String name : StringUtils.commaDelimitedListToStringArray(
                     StringUtils.trimAllWhitespace(standardProperties.getBasename()))) {
-                if (StringUtils.hasText(name)) {
+                if (StringUtils.hasText(name) && hasResourceBundle(name.trim())) {
                     basenames.add(name.trim());
                 }
             }
@@ -114,6 +117,30 @@ public class OmegaI18nAutoConfiguration {
         }
         messageSource.setUseCodeAsDefaultMessage(false);
         return messageSource;
+    }
+
+    private static boolean hasResourceBundle(String basename) {
+        String normalized = basename;
+        if (normalized.startsWith("classpath:")) {
+            normalized = normalized.substring("classpath:".length());
+        }
+        while (normalized.startsWith("/")) {
+            normalized = normalized.substring(1);
+        }
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        if (classLoader == null) {
+            classLoader = OmegaI18nAutoConfiguration.class.getClassLoader();
+        }
+        ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(classLoader);
+        try {
+            if (resolver.getResource("classpath:" + normalized + ".properties").exists()) {
+                return true;
+            }
+            return resolver.getResources("classpath*:" + normalized + "_*.properties").length > 0;
+        } catch (IOException exception) {
+            log.debug("Failed to check i18n bundle [{}]", basename, exception);
+            return false;
+        }
     }
 
     @PostConstruct

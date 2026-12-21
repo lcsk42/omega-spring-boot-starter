@@ -8,7 +8,7 @@
 
 `omega-idempotent-spring-boot-starter` 通过 AOP 切面拦截标注 `@Idempotent` 的方法，在不同场景下执行并发防重或消费幂等校验。自动配置类为 `IdempotentAutoConfiguration`（`@AutoConfiguration(after = RedissonAutoConfiguration.class)`），通过 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 自动加载，无需手动开启。
 
-模块依赖 `omega-cache-redisson-spring-boot-starter` 与 `omega-common-spring-boot-starter`，运行时需要可用的 Redis 以及 `RedissonClient`、`DistributedCache` Bean。
+模块依赖 `omega-cache-redisson-spring-boot-starter`、`omega-common-spring-boot-starter` 与 `omega-i18n-spring-boot-starter`，运行时需要可用的 Redis 以及 `RedissonClient`、`DistributedCache` Bean。
 
 ## 功能特性
 

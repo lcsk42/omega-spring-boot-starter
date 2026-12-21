@@ -23,7 +23,7 @@
 
 - Java 21
 - Spring Boot 3.3.x（项目基于 Spring Boot 3.3.13）
-- 需要 `omega-file-core-spring-boot-starter`（由本模块传递引入）
+- 需要 `omega-file-core-spring-boot-starter` 与 `omega-i18n-spring-boot-starter`（由本模块传递引入）
 - 传递引入 `software.amazon.awssdk:s3`
 - 可访问的 S3 或 S3 兼容服务端点，以及有效的 Access Key / Secret Key
 

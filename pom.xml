@@ -54,7 +54,6 @@
         <!-- 用于加速 docker 构建（可以使用到缓存） -->
         <!-- 但是相应的 Spring Boot Actuator 中的打包时间也会固定为此时间 -->
         <project.build.outputTimestamp>2025-01-01T00:00:00Z</project.build.outputTimestamp>
-        <lombok.version>1.18.38</lombok.version>
         <mapstruct.version>1.6.3</mapstruct.version>
     </properties>
 
@@ -214,6 +213,11 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <logback.configurationFile>${maven.multiModuleProjectDirectory}/.mvn/logback-test.xml</logback.configurationFile>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
             <!-- 集成测试插件：绑定到 verify 阶段 -->
             <plugin>

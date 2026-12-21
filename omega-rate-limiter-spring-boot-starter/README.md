@@ -8,7 +8,7 @@
 
 `omega-rate-limiter-spring-boot-starter` 通过 AOP 切面拦截标注 `@RateLimiter` 或 `@RateLimiters` 的方法，借助 Redisson 的 `RRateLimiter` 在 Redis 中实现分布式限流。自动配置类 `RateLimiterAutoConfiguration`（`@AutoConfiguration(after = RedissonAutoConfiguration.class)`）通过 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 自动加载，引入依赖后即生效。
 
-模块依赖 `omega-cache-redisson-spring-boot-starter`、`omega-common-spring-boot-starter` 与 `spring-boot-starter-aop`，运行时需要可用的 Redis 与 `RedissonClient` Bean。
+模块依赖 `omega-cache-redisson-spring-boot-starter`、`omega-common-spring-boot-starter`、`omega-i18n-spring-boot-starter` 与 `spring-boot-starter-aop`，运行时需要可用的 Redis 与 `RedissonClient` Bean。
 
 ## 功能特性
 

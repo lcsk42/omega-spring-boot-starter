@@ -15,14 +15,16 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.web.reactive.WebFluxAutoConfiguration;
 import org.springframework.boot.autoconfigure.web.reactive.error.ErrorWebFluxAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.PropertySource;
+import org.springframework.web.server.adapter.WebHttpHandlerBuilder;
 import org.springframework.web.server.i18n.LocaleContextResolver;
 
 @Slf4j
-@AutoConfigureBefore(ErrorWebFluxAutoConfiguration.class)
+@AutoConfigureBefore({WebFluxAutoConfiguration.class, ErrorWebFluxAutoConfiguration.class})
 @EnableConfigurationProperties(GatewayConfiguration.class)
 @RequiredArgsConstructor
 @PropertySource(value = "classpath:default-gateway.yml", factory = YamlPropertySourceFactory.class)
@@ -70,11 +72,11 @@ public class GatewayAutoConfiguration {
     /**
      * WebFlux Locale 上下文解析器。
      */
-    @Bean
-    @ConditionalOnMissingBean(LocaleContextResolver.class)
+    @Bean(name = WebHttpHandlerBuilder.LOCALE_CONTEXT_RESOLVER_BEAN_NAME)
+    @ConditionalOnMissingBean(name = WebHttpHandlerBuilder.LOCALE_CONTEXT_RESOLVER_BEAN_NAME)
     @ConditionalOnProperty(prefix = I18nProperties.PREFIX, name = "enabled", havingValue = "true",
             matchIfMissing = true)
-    public LocaleContextResolver omegaLocaleContextResolver(
+    public LocaleContextResolver localeContextResolver(
             ObjectProvider<I18nProperties> propertiesProvider) {
         return new OmegaLocaleContextResolver(
                 propertiesProvider.getIfAvailable(I18nProperties::new));

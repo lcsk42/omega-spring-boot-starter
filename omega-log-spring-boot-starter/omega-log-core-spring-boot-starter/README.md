@@ -29,7 +29,7 @@
 
 - Java 21。
 - Spring Boot 3.3.x（Jakarta Servlet 环境）。
-- 依赖 `jakarta.servlet-api`、`spring-web`、`spring-cloud-openfeign-core`、`uap-java`、`commons-io`、`transmittable-thread-local` 以及 `omega-convention`、`omega-common`、`omega-json-jackson`（均由本模块 POM 声明）。
+- 依赖 `jakarta.servlet-api`、`spring-web`、`spring-cloud-openfeign-core`、`uap-java`、`commons-io`、`transmittable-thread-local` 以及 `omega-convention`、`omega-common`、`omega-json-jackson`、`omega-i18n`（均由本模块 POM 声明）。
 
 ## 引入依赖
 

@@ -8,7 +8,7 @@
 
 `omega-idempotent-spring-boot-starter` intercepts methods annotated with `@Idempotent` using an AOP aspect and performs concurrency protection or consumption idempotency checks depending on the scenario. Its auto-configuration class is `IdempotentAutoConfiguration` (`@AutoConfiguration(after = RedissonAutoConfiguration.class)`), loaded automatically via `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports`; no manual opt-in is required.
 
-The module depends on `omega-cache-redisson-spring-boot-starter` and `omega-common-spring-boot-starter`, and requires a reachable Redis plus `RedissonClient` and `DistributedCache` beans at runtime.
+The module depends on `omega-cache-redisson-spring-boot-starter`, `omega-common-spring-boot-starter`, and `omega-i18n-spring-boot-starter`, and requires a reachable Redis plus `RedissonClient` and `DistributedCache` beans at runtime.
 
 ## Features
 
