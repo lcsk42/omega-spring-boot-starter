@@ -8,7 +8,7 @@
 
 `omega-gateway-spring-boot-starter` targets Spring Cloud Gateway reactive applications built on Java 21, Spring Boot 3.3.x, Spring Cloud 2023.0.x, and Spring Cloud Alibaba. `GatewayAutoConfiguration` registers `RequestIdFilter`, `TokenValidateGlobalFilter`, `GatewayExceptionHandler`, and the `DevToolsController` helper endpoint, and transitively brings in Gateway, LoadBalancer, Nacos Discovery, Actuator, Caffeine, Knife4j Gateway, `omega-core`, `omega-common`, `omega-i18n`, and `omega-json-jackson`.
 
-The auto-configuration is registered in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and uses `@AutoConfigureBefore(ErrorWebFluxAutoConfiguration.class)` to run before Spring Boot's default WebFlux error handling. It activates automatically after adding the dependency. This module is based on WebFlux and should be used in a separate application from servlet web modules such as `omega-web-spring-boot-starter`.
+The auto-configuration is registered in `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` and uses `@AutoConfigureBefore({WebFluxAutoConfiguration.class, ErrorWebFluxAutoConfiguration.class})` to run before Spring Boot's default WebFlux configuration and error handling. It activates automatically after adding the dependency. This module is based on WebFlux and should be used in a separate application from servlet web modules such as `omega-web-spring-boot-starter`.
 
 ## Features
 
@@ -18,6 +18,7 @@ The auto-configuration is registered in `META-INF/spring/org.springframework.boo
 - **i18n support**: registers `OmegaLocaleContextResolver` (`LocaleContextResolver`); token validation failures and exception responses resolve multilingual messages through `I18nMessageResolver` and set the `Content-Language` header.
 - **Default gateway configuration**: the bundled `default-gateway.yml` sets port `18080`, redirects `/` to `/doc.html`, enables the discovery locator, configures cache defaults, and provides basic Actuator settings.
 - **DevTools compatibility**: `DevToolsController` answers Chrome DevTools probes to `/.well-known/appspecific/com.chrome.devtools.json` with `{}`.
+- **Built-in favicon**: `static/` contains the transparent line-art kitten icon in the grape-soda palette as `favicon.svg`, `favicon.ico` (multi-size 16/32/48/64), and PNG variants `favicon-16x16` through `favicon-512x512` (16/32/48/64/96/128/144/180/192/256/512), plus the standard aliases `apple-touch-icon.png` (180×180), `android-chrome-192x192.png`, and `android-chrome-512x512.png`. `/favicon.ico` is in the built-in allowlist and is served by Spring Boot WebFlux static resource handling on default browser requests; applications can override it with their own `static/` resources.
 - **Documentation aggregation dependency**: includes `knife4j-gateway-spring-boot-starter` so gateway-level API documentation aggregation can be enabled when needed.
 - **Utilities**: `ServerUtil` provides helpers for reading request IDs and writing JSON `Result` responses.
 

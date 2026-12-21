@@ -73,6 +73,12 @@ class TokenValidateGlobalFilterTest {
         assertThat(exchangeRef.get()).isNotNull();
 
         exchangeRef.set(null);
+        MockServerWebExchange faviconExchange =
+                MockServerWebExchange.from(MockServerHttpRequest.get("/favicon.ico").build());
+        filter.filter(faviconExchange, chain(exchangeRef)).block();
+        assertThat(exchangeRef.get()).isNotNull();
+
+        exchangeRef.set(null);
         MockServerWebExchange allowedExchange =
                 MockServerWebExchange.from(MockServerHttpRequest.get("/public/info").build());
         filter.filter(allowedExchange, chain(exchangeRef)).block();

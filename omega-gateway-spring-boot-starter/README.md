@@ -8,7 +8,7 @@
 
 `omega-gateway-spring-boot-starter` 面向 Spring Cloud Gateway 响应式网关应用，基于 Java 21、Spring Boot 3.3.x、Spring Cloud 2023.0.x 与 Spring Cloud Alibaba 构建。模块通过 `GatewayAutoConfiguration` 自动注册 `RequestIdFilter`、`TokenValidateGlobalFilter`、`GatewayExceptionHandler` 以及辅助端点 `DevToolsController`，并传递引入 Gateway、LoadBalancer、Nacos Discovery、Actuator、Caffeine、Knife4j Gateway、`omega-core`、`omega-common`、`omega-i18n` 与 `omega-json-jackson`。
 
-自动配置类登记在 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 中，并以 `@AutoConfigureBefore(ErrorWebFluxAutoConfiguration.class)` 优先于 Spring Boot 默认的 WebFlux 错误处理配置。引入依赖后自动生效，无需手动开启。注意本模块基于 WebFlux，应与 Servlet Web 模块（如 `omega-web-spring-boot-starter`）分别用于不同应用。
+自动配置类登记在 `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` 中，并以 `@AutoConfigureBefore({WebFluxAutoConfiguration.class, ErrorWebFluxAutoConfiguration.class})` 优先于 Spring Boot 默认的 WebFlux 配置与错误处理配置。引入依赖后自动生效，无需手动开启。注意本模块基于 WebFlux，应与 Servlet Web 模块（如 `omega-web-spring-boot-starter`）分别用于不同应用。
 
 ## 功能特性
 
@@ -18,6 +18,7 @@
 - **国际化支持**：自动注册 `OmegaLocaleContextResolver`（`LocaleContextResolver`），Token 校验失败与异常响应均通过 `I18nMessageResolver` 解析多语言消息，并返回 `Content-Language` 响应头。
 - **默认网关配置**：内置 `default-gateway.yml`，包含默认端口 `18080`、根路径 `/` 重定向到 `/doc.html`、开启服务发现路由定位器、缓存默认配置与 Actuator 基础配置。
 - **开发工具兼容**：`DevToolsController` 响应 Chrome DevTools 对 `/.well-known/appspecific/com.chrome.devtools.json` 的探测请求，返回 `{}`。
+- **内置图标**：`static/` 下内置葡萄汽水配色的透明简笔小猫 `favicon.svg`、`favicon.ico`（16/32/48/64 多尺寸）以及 PNG 变体 `favicon-16x16` 至 `favicon-512x512`（16/32/48/64/96/128/144/180/192/256/512），并提供 `apple-touch-icon.png`（180×180）、`android-chrome-192x192.png` 与 `android-chrome-512x512.png` 标准别名；`/favicon.ico` 已在内置放行列表中，浏览器默认请求由 Spring Boot WebFlux 静态资源处理自动返回，应用可通过自身 `static/` 资源覆盖。
 - **文档聚合依赖**：引入 `knife4j-gateway-spring-boot-starter`，便于按需启用网关层 API 文档聚合。
 - **工具类**：`ServerUtil` 提供读取 requestId 与写出 JSON `Result` 响应的辅助方法。
 
