@@ -218,8 +218,7 @@ class TimeStringTemplateUtilTest {
         @DisplayName("非法 pattern 应原样保留占位符且不抛异常")
         void invalidPatternShouldBeKeptVerbatim() {
             // 将 qqq 改为 #
-            assertThatCode(() ->
-                    TimeStringTemplateUtil.format("a{#}b", FIXED_TIME))
+            assertThatCode(() -> TimeStringTemplateUtil.format("a{#}b", FIXED_TIME))
                     .doesNotThrowAnyException();
             assertThat(TimeStringTemplateUtil.format("a{#}b", FIXED_TIME))
                     .isEqualTo("a{#}b");
@@ -264,8 +263,7 @@ class TimeStringTemplateUtilTest {
         void replacementWithDollarOrBackslashShouldNotThrow() {
             // 用一个会输出 $ 与 \ 的非法 pattern 走"原样保留"分支不现实，
             // 这里通过模板字面量含 $、\ 验证不抛异常
-            assertThatCode(() ->
-                    TimeStringTemplateUtil.format("a$b\\c{date}", FIXED_TIME))
+            assertThatCode(() -> TimeStringTemplateUtil.format("a$b\\c{date}", FIXED_TIME))
                     .doesNotThrowAnyException();
         }
     }
@@ -326,7 +324,8 @@ class TimeStringTemplateUtilTest {
                         for (int i = 0; i < iterations; i++) {
                             // 混用不同 pattern，覆盖 CACHE 并发 computeIfAbsent
                             String pattern = (i % 2 == 0)
-                                    ? "{datetime}" : "{yyyy-MM-dd}-" + idx;
+                                    ? "{datetime}"
+                                    : "{yyyy-MM-dd}-" + idx;
                             last = TimeStringTemplateUtil.format(pattern, FIXED_TIME);
                         }
                         return last;

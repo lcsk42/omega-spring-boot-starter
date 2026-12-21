@@ -144,19 +144,13 @@
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Excel 模块 - 核心 -->
+            <!-- Excel 模块 - Fesod 实现 -->
             <dependency>
                 <groupId>com.lcsk42</groupId>
-                <artifactId>omega-excel-core-spring-boot-starter</artifactId>
+                <artifactId>omega-excel-fesod-sheet-spring-boot-starter</artifactId>
                 <version>${revision}</version>
             </dependency>
 
-            <!-- Excel 模块 - FastExcel -->
-            <dependency>
-                <groupId>com.lcsk42</groupId>
-                <artifactId>omega-excel-fastexcel-spring-boot-starter</artifactId>
-                <version>${revision}</version>
-            </dependency>
 
             <!-- 日志模块 - 核心 -->
             <dependency>

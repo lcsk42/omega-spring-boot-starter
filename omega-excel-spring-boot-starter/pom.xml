@@ -13,7 +13,6 @@
     <name>${project.artifactId}</name>
     <description>Omega Excel 模块</description>
     <modules>
-        <module>omega-excel-core-spring-boot-starter</module>
-        <module>omega-excel-fast-excel-spring-boot-starter</module>
+        <module>omega-excel-fesod-sheet-spring-boot-starter</module>
     </modules>
 </project>

@@ -36,11 +36,11 @@ public final class TimeStringTemplateUtil {
     private static final Map<String, String> SHORTCUT = new LinkedHashMap<>();
 
     static {
-        SHORTCUT.put("date", "yyyyMMdd");                   // 20261116
-        SHORTCUT.put("time", "HHmmss");                     // 153301
-        SHORTCUT.put("datetime", "yyyyMMddHHmmss");         // 20261116153301
-        SHORTCUT.put("timestamp", "yyyyMMddHHmmssSSS");     // 20261116153301123
-        SHORTCUT.put("iso", "yyyy-MM-dd'T'HH:mm:ss");       // 2026-11-16T15:33:01
+        SHORTCUT.put("date", "yyyyMMdd"); // 20261116
+        SHORTCUT.put("time", "HHmmss"); // 153301
+        SHORTCUT.put("datetime", "yyyyMMddHHmmss"); // 20261116153301
+        SHORTCUT.put("timestamp", "yyyyMMddHHmmssSSS"); // 20261116153301123
+        SHORTCUT.put("iso", "yyyy-MM-dd'T'HH:mm:ss"); // 2026-11-16T15:33:01
         SHORTCUT.put("year", "yyyy");
         SHORTCUT.put("month", "MM");
         SHORTCUT.put("day", "dd");
@@ -79,7 +79,8 @@ public final class TimeStringTemplateUtil {
      * @return 清理后的字符串；入参为 null 时返回 null
      */
     private static String sanitize(String name) {
-        if (name == null) return null;
+        if (name == null)
+            return null;
         return ILLEGAL_CHARS.matcher(name).replaceAll("_");
     }
 
@@ -99,7 +100,7 @@ public final class TimeStringTemplateUtil {
      * 占位符内的 key 优先按快捷符解析，找不到则视为 JDK 日期时间 pattern；
      * 空占位符 {@code {}} 替换为空串；pattern 非法时原样保留占位符，保证导出不中断。
      *
-     * @param template      名称模板
+     * @param template 名称模板
      * @param localDateTime 用于格式化的时间
      * @return 替换占位符后的字符串（尚未清理非法字符）
      */
@@ -111,7 +112,7 @@ public final class TimeStringTemplateUtil {
             String key = m.group(1).trim();
             String replacement;
             if (key.isEmpty()) {
-                replacement = StringUtils.EMPTY;                     // {} 视为空
+                replacement = StringUtils.EMPTY; // {} 视为空
             } else {
                 // 快捷符 -> 真实 pattern
                 String realPattern = SHORTCUT.getOrDefault(key.toLowerCase(), key);
@@ -133,7 +134,7 @@ public final class TimeStringTemplateUtil {
      * <p>
      * 处理流程：先替换 {@code {...}} 占位符（支持快捷符），再清理非法字符。
      *
-     * @param template      名称模板，可为 null 或空串（原样返回）
+     * @param template 名称模板，可为 null 或空串（原样返回）
      * @param localDateTime 用于格式化的时间，为 null 时使用当前时间
      * @return 格式化并清理非法字符后的结果
      */
