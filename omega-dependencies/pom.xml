@@ -26,7 +26,6 @@
         <uap-java.version>1.6.1</uap-java.version>
         <guava.version>33.6.0-jre</guava.version>
         <ip2region.version>3.3.6</ip2region.version>
-        <jjwt.version>0.12.6</jjwt.version>
 
         <!-- 数据库和 ORM 框架 -->
         <mybatis-spring-boot-starter.version>3.0.4</mybatis-spring-boot-starter.version>
@@ -184,11 +183,6 @@
             </dependency>
 
             <!-- JJWT: Java JWT 库，简化 JSON Web Token 的创建、解析和验证，支持多种签名算法和加密方式 -->
-            <dependency>
-                <groupId>io.jsonwebtoken</groupId>
-                <artifactId>jjwt</artifactId>
-                <version>${jjwt.version}</version>
-            </dependency>
 
             <!-- MyBatis Plus: MyBatis 的增强工具，在 MyBatis 的基础上只做增强不做改变，简化开发、提高效率 -->
             <dependency>

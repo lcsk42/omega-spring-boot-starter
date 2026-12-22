@@ -1,6 +1,5 @@
 package com.lcsk42.frameworks.starter.gateway.config;
 
-import com.lcsk42.frameworks.starter.gateway.filter.TokenValidateGlobalFilter;
 import com.lcsk42.frameworks.starter.gateway.handler.GatewayExceptionHandler;
 import com.lcsk42.frameworks.starter.gateway.i18n.OmegaLocaleContextResolver;
 import com.lcsk42.frameworks.starter.i18n.config.OmegaI18nAutoConfiguration;
@@ -27,7 +26,6 @@ class GatewayAutoConfigurationTest {
             assertThat(context).hasSingleBean(LocaleContextResolver.class);
             assertThat(context.getBean(WebHttpHandlerBuilder.LOCALE_CONTEXT_RESOLVER_BEAN_NAME))
                     .isInstanceOf(OmegaLocaleContextResolver.class);
-            assertThat(context).hasSingleBean(TokenValidateGlobalFilter.class);
             assertThat(context).hasSingleBean(GatewayExceptionHandler.class);
         });
     }

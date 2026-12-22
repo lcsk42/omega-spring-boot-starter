@@ -7,17 +7,13 @@ import com.lcsk42.frameworks.starter.i18n.core.I18nMessageResolver;
 import com.lcsk42.frameworks.starter.web.GlobalExceptionHandler;
 import com.lcsk42.frameworks.starter.web.GlobalResultHandler;
 import com.lcsk42.frameworks.starter.web.filter.I18nLocaleFilter;
-import com.lcsk42.frameworks.starter.web.filter.UserTransmitFilter;
 import com.lcsk42.frameworks.starter.web.i18n.OmegaLocaleResolver;
 import com.lcsk42.frameworks.starter.web.initialize.InitializeDispatcherServletController;
 import com.lcsk42.frameworks.starter.web.initialize.InitializeDispatcherServletHandler;
 import com.lcsk42.frameworks.starter.web.initialize.PortHolder;
-import com.lcsk42.frameworks.starter.web.service.TokenService;
-import com.lcsk42.frameworks.starter.web.service.impl.TokenServiceDefaultImpl;
 import jakarta.annotation.PostConstruct;
 import jakarta.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
@@ -167,32 +163,6 @@ public class WebAutoConfiguration {
             factoryBean.afterPropertiesSet();
             return factoryBean.getValidator();
         }
-    }
-
-    @Bean
-    @ConditionalOnMissingBean
-    public TokenService tokenService(ConfigurableEnvironment environment) {
-        String secret = environment.getProperty("framework.web.token-secret");
-        if (StringUtils.isBlank(secret)) {
-            secret = environment.getProperty("framework.gateway.token-secret");
-        }
-        if (StringUtils.isBlank(secret)) {
-            secret = System.getenv("FRAMEWORK_GATEWAY_TOKEN_SECRET");
-        }
-        return new TokenServiceDefaultImpl(secret);
-    }
-
-    /**
-     * 用户信息传递过滤器
-     */
-    @Bean
-    public FilterRegistrationBean<UserTransmitFilter> globalUserTransmitFilter(
-            TokenService tokenService) {
-        FilterRegistrationBean<UserTransmitFilter> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new UserTransmitFilter(tokenService));
-        registration.addUrlPatterns("/*");
-        registration.setOrder(100);
-        return registration;
     }
 
     /**

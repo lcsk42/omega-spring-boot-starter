@@ -1,1 +1,2 @@
 com.lcsk42.frameworks.starter.gateway.config.GatewayAutoConfiguration
+com.lcsk42.frameworks.starter.gateway.config.GatewayResourceServerAutoConfiguration
