@@ -6,9 +6,13 @@ import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWra
 import com.baomidou.mybatisplus.extension.conditions.update.UpdateChainWrapper;
 import com.baomidou.mybatisplus.extension.toolkit.ChainWrappers;
 import com.baomidou.mybatisplus.extension.toolkit.Db;
+import org.springframework.core.GenericTypeResolver;
 
-import java.lang.reflect.ParameterizedType;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Mapper 基类
@@ -91,7 +95,48 @@ public interface BaseMapper<T>
      */
     @SuppressWarnings("unchecked")
     default Class<T> currentEntityClass() {
-        ParameterizedType type = (ParameterizedType) getClass().getGenericSuperclass();
-        return (Class<T>) type.getActualTypeArguments()[0];
+        Class<?> entityClass = resolveEntityClass(getClass());
+        if (entityClass == null) {
+            throw new IllegalStateException(
+                    "无法从 Mapper 类型解析实体类: " + getClass().getName());
+        }
+        return (Class<T>) entityClass;
+    }
+
+    /**
+     * 从 Mapper 接口（或其父接口）解析泛型参数对应的实体类。
+     * MyBatis Mapper 是 JDK 动态代理，直接读取 {@code getGenericSuperclass()} 会得到
+     * {@code java.lang.reflect.Proxy}，因此需要沿接口层级解析泛型参数。
+     */
+    private static Class<?> resolveEntityClass(Class<?> type) {
+        Set<Class<?>> visited = new HashSet<>();
+        Deque<Class<?>> queue = new ArrayDeque<>();
+        queue.add(type);
+        while (!queue.isEmpty()) {
+            Class<?> current = queue.poll();
+            if (!visited.add(current)) {
+                continue;
+            }
+            if (current != BaseMapper.class
+                    && current != com.baomidou.mybatisplus.core.mapper.BaseMapper.class) {
+                Class<?> entityClass = GenericTypeResolver.resolveTypeArgument(current,
+                        BaseMapper.class);
+                if (entityClass == null) {
+                    entityClass = GenericTypeResolver.resolveTypeArgument(current,
+                            com.baomidou.mybatisplus.core.mapper.BaseMapper.class);
+                }
+                if (entityClass != null) {
+                    return entityClass;
+                }
+            }
+            for (Class<?> anInterface : current.getInterfaces()) {
+                queue.add(anInterface);
+            }
+            Class<?> superClass = current.getSuperclass();
+            if (superClass != null && superClass != Object.class) {
+                queue.add(superClass);
+            }
+        }
+        return null;
     }
 }

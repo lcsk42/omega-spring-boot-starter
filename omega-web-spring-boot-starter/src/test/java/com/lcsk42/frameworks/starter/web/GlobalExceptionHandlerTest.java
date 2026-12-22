@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,5 +67,23 @@ class GlobalExceptionHandlerTest {
         assertThat(defaultResult.getMessage())
                 .isEqualTo(I18nMessageResolver.DEFAULT_INTERNAL_ERROR_KEY);
         assertThat(defaultResult.getRequestId()).isNotBlank();
+    }
+
+    @Test
+    void mapsAccessDeniedAndAuthenticationExceptionsToMatchingStatus() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader(HttpHeaderConstant.REQUEST_ID, "req-auth");
+
+        Result<Void> denied = handler.accessDeniedExceptionHandler(request,
+                new AccessDeniedException("denied"));
+        assertThat(denied.getCode()).isEqualTo(BaseErrorCode.CLIENT_ERROR.getCode());
+        assertThat(denied.getMessage()).isEqualTo("error.common.access-denied");
+        assertThat(denied.getRequestId()).isEqualTo("req-auth");
+
+        Result<Void> unauthorized = handler.authenticationExceptionHandler(request,
+                new BadCredentialsException("bad"));
+        assertThat(unauthorized.getCode()).isEqualTo(BaseErrorCode.CLIENT_ERROR.getCode());
+        assertThat(unauthorized.getMessage()).isEqualTo("error.common.unauthorized");
+        assertThat(unauthorized.getRequestId()).isEqualTo("req-auth");
     }
 }

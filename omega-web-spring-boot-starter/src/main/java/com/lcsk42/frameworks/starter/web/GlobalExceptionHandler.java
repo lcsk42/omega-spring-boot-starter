@@ -13,6 +13,8 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -76,6 +78,36 @@ public class GlobalExceptionHandler {
         return Result
                 .fail(BaseErrorCode.CLIENT_ERROR.getCode(), message,
                         fieldValidationFailed)
+                .withRequestId(getRequestId(request));
+    }
+
+    /**
+     * 处理 Spring Security 鉴权失败异常（如 @PreAuthorize 拒绝访问）。
+     */
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    @ExceptionHandler(value = AccessDeniedException.class)
+    public Result<Void> accessDeniedExceptionHandler(HttpServletRequest request,
+            AccessDeniedException ex) {
+        if (log.isWarnEnabled()) {
+            log.warn(ERROR_LOG_TEMPLATE, request.getMethod(), getUrl(request), ex.getMessage());
+        }
+        String message = resolveMessage("error.common.access-denied", currentLocale());
+        return Result.fail(BaseErrorCode.CLIENT_ERROR.getCode(), message)
+                .withRequestId(getRequestId(request));
+    }
+
+    /**
+     * 处理方法级鉴权中的未认证异常。
+     */
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(value = AuthenticationException.class)
+    public Result<Void> authenticationExceptionHandler(HttpServletRequest request,
+            AuthenticationException ex) {
+        if (log.isWarnEnabled()) {
+            log.warn(ERROR_LOG_TEMPLATE, request.getMethod(), getUrl(request), ex.getMessage());
+        }
+        String message = resolveMessage("error.common.unauthorized", currentLocale());
+        return Result.fail(BaseErrorCode.CLIENT_ERROR.getCode(), message)
                 .withRequestId(getRequestId(request));
     }
 

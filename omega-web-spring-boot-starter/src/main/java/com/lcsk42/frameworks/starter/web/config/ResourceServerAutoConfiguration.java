@@ -1,6 +1,7 @@
 package com.lcsk42.frameworks.starter.web.config;
 
 import com.lcsk42.frameworks.starter.core.security.ResourceServerProperties;
+import com.lcsk42.frameworks.starter.web.security.PermissionChecker;
 import com.lcsk42.frameworks.starter.web.security.UserContextBridgeInterceptor;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
@@ -12,6 +13,7 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -39,6 +41,7 @@ import java.util.List;
 @EnableConfigurationProperties(ResourceServerProperties.class)
 @ConditionalOnProperty(prefix = ResourceServerProperties.PREFIX, name = "enabled",
         havingValue = "true", matchIfMissing = true)
+@EnableMethodSecurity
 public class ResourceServerAutoConfiguration {
 
     private static final String[] DEFAULT_PUBLIC_PATHS = {
@@ -97,6 +100,12 @@ public class ResourceServerAutoConfiguration {
                         .decoder(jwtDecoder)
                         .jwtAuthenticationConverter(jwtAuthenticationConverter())));
         return http.build();
+    }
+
+    @Bean("permissionChecker")
+    @ConditionalOnMissingBean(name = "permissionChecker")
+    public PermissionChecker permissionChecker() {
+        return new PermissionChecker();
     }
 
     @Bean

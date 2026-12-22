@@ -11,6 +11,7 @@ import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.text.StringEscapeUtils;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
@@ -20,6 +21,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,6 +36,12 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
 
     private String body = StringUtils.EMPTY;
 
+    /**
+     * 是否已读取并缓存了需要 XSS 过滤的请求体；未缓存时输入流保持原始请求的输入流，
+     * 避免破坏 multipart/form-data、二进制等非文本请求体。
+     */
+    private final boolean bodyCaptured;
+
     private static final String HTML_MARK = "(<[^<]*?>)|(<[\\s]*?/[^<]*?>)|(<[^<]*?/[\\s]*?>)";
 
     public XssServletRequestWrapper(HttpServletRequest request, XssProperties xssProperties)
@@ -44,27 +52,48 @@ public class XssServletRequestWrapper extends HttpServletRequestWrapper {
                 StandardCharsets.UTF_8.name());
         this.charset = Charset.forName(charsetName);
 
-        if (StringUtils.equalsAnyIgnoreCase(
-                request.getMethod().toUpperCase(),
-                HttpMethod.GET.name(),
-                HttpMethod.POST.name(),
-                HttpMethod.PATCH.name(),
-                HttpMethod.PUT.name())) {
+        if (isTextContentType(request.getContentType())
+                && StringUtils.equalsAnyIgnoreCase(
+                        request.getMethod().toUpperCase(Locale.ROOT),
+                        HttpMethod.GET.name(),
+                        HttpMethod.POST.name(),
+                        HttpMethod.PATCH.name(),
+                        HttpMethod.PUT.name())) {
             body = IOUtils.toString(request.getInputStream(), this.charset);
-            if (StringUtils.isBlank(body)) {
-                return;
+            if (StringUtils.isNotBlank(body)) {
+                body = this.handleTag(body);
             }
-            body = this.handleTag(body);
+            this.bodyCaptured = true;
+        } else {
+            this.bodyCaptured = false;
         }
     }
 
+    private static boolean isTextContentType(String contentType) {
+        if (StringUtils.isBlank(contentType)) {
+            return true;
+        }
+        String lowerContentType = contentType.toLowerCase(Locale.ROOT);
+        return lowerContentType.startsWith(MediaType.APPLICATION_JSON_VALUE)
+                || lowerContentType.contains("+json")
+                || lowerContentType.startsWith(MediaType.APPLICATION_XML_VALUE)
+                || lowerContentType.contains("+xml")
+                || lowerContentType.startsWith("text/");
+    }
+
     @Override
-    public BufferedReader getReader() {
+    public BufferedReader getReader() throws IOException {
+        if (!bodyCaptured) {
+            return super.getReader();
+        }
         return IOUtils.toBufferedReader(new StringReader(body));
     }
 
     @Override
-    public ServletInputStream getInputStream() {
+    public ServletInputStream getInputStream() throws IOException {
+        if (!bodyCaptured) {
+            return super.getInputStream();
+        }
         return getServletInputStream(body, charset);
     }
 
